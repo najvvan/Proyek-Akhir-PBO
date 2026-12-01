@@ -3,13 +3,6 @@ using System.Collections.Generic;
 
 namespace DapurPecahan.Logika
 {
-    // Hapus enum ini jika JenisHidangan sudah didefinisikan di Pesanan.cs
-    public enum JenisHidangan
-    {
-        Pizza,
-        Cokelat,
-        KueBolu
-    }
 
     public class DapurManager : IDisposable
     {
