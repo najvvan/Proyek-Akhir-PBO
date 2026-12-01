@@ -1,154 +1,229 @@
 using System;
+using System.Collections.Generic;
 
 namespace DapurPecahan.Logika
 {
-    public class DapurManager
+    // Hapus enum ini jika JenisHidangan sudah didefinisikan di Pesanan.cs
+    public enum JenisHidangan
     {
+        Pizza,
+        Cokelat,
+        KueBolu
+    }
+
+    public class DapurManager : IDisposable
+    {
+        private readonly List<Pesanan> _daftarPesanan;
+        private Makanan? _hidanganAktif;
+        private readonly IPenyimpanan _penyimpanan;
+        private readonly int _nyawaAwal;
+        private int _indeksPesananAktif;
+        private bool _disposed;
+
         public int Skor { get; private set; }
+        public int LevelAktif { get; private set; }
         public int Nyawa { get; private set; }
-        public Pesanan? PesananAktif { get; private set; }
-        public Makanan? MakananAktif { get; private set; }
-        public bool ApakahPesananSelesai { get; private set; }
+        public Makanan? HidanganAktif => _hidanganAktif;
+        public Pesanan? PesananAktif =>
+            (_indeksPesananAktif >= 0 && _indeksPesananAktif < _daftarPesanan.Count)
+                ? _daftarPesanan[_indeksPesananAktif]
+                : null;
 
-        public event EventHandler<Pesanan>? PesananBerubah;
+        public event EventHandler<HasilEvaluasi>? PesananDievaluasi;
         public event EventHandler<int>? SkorBerubah;
-        public event EventHandler<HasilEvaluasi>? SajianDievaluasi;
+        public event EventHandler<ProgresPemain>? RondeSelesai;
 
-        public DapurManager(int nyawaAwal = 3)
+        public DapurManager(IPenyimpanan penyimpanan)
+            : this(penyimpanan, nyawaAwal: 3)
         {
+        }
+
+        public DapurManager(IPenyimpanan penyimpanan, int nyawaAwal)
+        {
+            _penyimpanan = penyimpanan ?? throw new ArgumentNullException(nameof(penyimpanan));
+
             if (nyawaAwal <= 0)
                 throw new ArgumentOutOfRangeException(nameof(nyawaAwal), "Nyawa awal harus lebih dari 0.");
 
+            _nyawaAwal = nyawaAwal;
+            _daftarPesanan = new List<Pesanan>();
             Skor = 0;
+            LevelAktif = 1;
             Nyawa = nyawaAwal;
-            ApakahPesananSelesai = false;
+            _indeksPesananAktif = -1;
         }
 
-        public void MulaiPesanan(Pesanan pesananBaru, int potonganAwalDiMeja = 1)
+        public void MuatDaftarPesanan(IEnumerable<Pesanan> daftarPesanan)
         {
-            PesananAktif = pesananBaru ?? throw new ArgumentNullException(nameof(pesananBaru));
-            MakananAktif = BuatObjekMakanan(pesananBaru.JenisMakanan, potonganAwalDiMeja);
-            ApakahPesananSelesai = false;
+            if (daftarPesanan is null)
+                throw new ArgumentNullException(nameof(daftarPesanan));
 
-            PesananBerubah?.Invoke(this, PesananAktif);
+            _daftarPesanan.Clear();
+            _daftarPesanan.AddRange(daftarPesanan);
         }
 
-        private static Makanan BuatObjekMakanan(string jenisMakanan, int jumlahPotongan)
+        public void MulaiRonde(int level)
         {
-            return jenisMakanan.Trim().ToLowerInvariant() switch
+            PastikanBelumDisposed();
+
+            if (level < 1 || level > 3)
             {
-                "pizza" => new Pizza(jumlahPotongan),
-                "cokelat" => new Cokelat(jumlahPotongan),
-                "bolu" or "kue bolu" => new KueBolu(jumlahPotongan),
+                throw new OperasiDapurTidakValidException(
+                    $"Level tidak valid: {level}.",
+                    "Level permainan hanya tersedia dari Level 1 sampai Level 3."
+                );
+            }
+
+            if (_daftarPesanan.Count == 0)
+            {
+                throw new OperasiDapurTidakValidException(
+                    "Daftar pesanan masih kosong saat memulai ronde.",
+                    "Belum ada daftar pesanan yang dimuat untuk level ini."
+                );
+            }
+
+            LevelAktif = level;
+            Skor = 0;
+            Nyawa = _nyawaAwal;
+            _indeksPesananAktif = 0;
+
+            SiapkanHidanganUntukPesananAktif();
+            SkorBerubah?.Invoke(this, Skor);
+        }
+
+        public void PilihHidangan(JenisHidangan jenis)
+        {
+            PastikanBelumDisposed();
+
+            _hidanganAktif = jenis switch
+            {
+                JenisHidangan.Pizza => new Pizza(),
+                JenisHidangan.Cokelat => new Cokelat(),
+                JenisHidangan.KueBolu => new KueBolu(),
                 _ => throw new OperasiDapurTidakValidException(
-                    $"Jenis makanan tidak dikenal: {jenisMakanan}",
-                    "Bahan makanan tersebut belum tersedia di dapur."
+                    $"Jenis hidangan tidak dikenal: {jenis}.",
+                    "Jenis hidangan tersebut belum tersedia di dapur."
                 )
             };
         }
 
-        public void PotongMakananDiMeja(int jumlahBagian)
+        public void PotongHidanganDiMeja(int bagian)
         {
-            PastikanPesananAktif();
-            MakananAktif!.PotongMenjadi(jumlahBagian);
+            PastikanHidanganSiap();
+            _hidanganAktif!.PotongHidangan(bagian);
         }
 
         public void PilihPotonganDiMeja(int indeks)
         {
-            PastikanPesananAktif();
-            MakananAktif!.KlikPotongan(indeks);
+            PastikanHidanganSiap();
+            _hidanganAktif!.PilihPotongan(indeks);
         }
 
-        public void ResetPotonganDiMeja()
+        public void ResetPilihanDiMeja()
         {
-            PastikanPesananAktif();
-            MakananAktif!.ResetPilihan();
+            PastikanHidanganSiap();
+            _hidanganAktif!.ResetPilihan();
         }
 
-        public HasilEvaluasi EvaluasiSajian()
+        public HasilEvaluasi SajikanPesanan()
         {
-            PastikanPesananAktif();
+            PastikanHidanganSiap();
 
-            Pecahan jawabanPemain = MakananAktif!.HitungPecahanSaatIni();
-            Pecahan targetPesanan = PesananAktif!.TargetPecahan;
+            Pesanan pesananSaatIni = PesananAktif!;
+            Pecahan pilihanPemain = _hidanganAktif!.HitungPecahanTerpilih();
+            HasilEvaluasi hasil = pesananSaatIni.Evaluasi(pilihanPemain);
 
-            if (jawabanPemain.Pembilang == 0)
+            if (hasil.ApakahBenar)
             {
-                HasilEvaluasi hasilKosong = new HasilEvaluasi(
-                    apakahBenar: false,
-                    poinDidapat: 0,
-                    jawaban: jawabanPemain,
-                    target: targetPesanan,
-                    pesanEdukatif: "Piring saji masih kosong! Klik minimal satu potongan makanan terlebih dahulu.",
-                    sisaNyawa: Nyawa,
-                    apakahPesananSelesai: false
-                );
-
-                SajianDievaluasi?.Invoke(this, hasilKosong);
-                return hasilKosong;
-            }
-
-            int hasilPerbandingan = jawabanPemain.BandingkanDengan(targetPesanan);
-
-            if (hasilPerbandingan == 0)
-            {
-                int poin = 100 + MakananAktif.HitungBonusSkor();
-                Skor += poin;
-                ApakahPesananSelesai = true;
-
-                bool bentukSamaPersis = jawabanPemain.Pembilang == targetPesanan.Pembilang
-                                        && jawabanPemain.Penyebut == targetPesanan.Penyebut;
-
-                string pesan = bentukSamaPersis
-                    ? $"Tepat sekali! Kamu menyajikan {jawabanPemain} {MakananAktif.Nama} sesuai pesanan (+{poin} poin)."
-                    : $"Hebat! Kamu menyajikan {jawabanPemain} {MakananAktif.Nama} yang senilai dengan pesanan {targetPesanan} (+{poin} poin).";
-
-                HasilEvaluasi hasilBenar = new HasilEvaluasi(
-                    apakahBenar: true,
-                    poinDidapat: poin,
-                    jawaban: jawabanPemain,
-                    target: targetPesanan,
-                    pesanEdukatif: pesan,
-                    sisaNyawa: Nyawa,
-                    apakahPesananSelesai: true
-                );
-
+                int tambahanSkor = hasil.PoinDidapat > 0 ? hasil.PoinDidapat : 100;
+                Skor += tambahanSkor;
                 SkorBerubah?.Invoke(this, Skor);
-                SajianDievaluasi?.Invoke(this, hasilBenar);
-                return hasilBenar;
+                PesananDievaluasi?.Invoke(this, hasil);
+
+                _indeksPesananAktif++;
+                if (_indeksPesananAktif < _daftarPesanan.Count)
+                {
+                    SiapkanHidanganUntukPesananAktif();
+                }
+                else
+                {
+                    SelesaikanRonde();
+                }
+            }
+            else
+            {
+                if (pilihanPemain.Pembilang > 0)
+                {
+                    Nyawa = Math.Max(0, Nyawa - 1);
+                }
+
+                PesananDievaluasi?.Invoke(this, hasil);
+
+                if (Nyawa == 0)
+                {
+                    SelesaikanRonde();
+                }
             }
 
-            Nyawa = Math.Max(0, Nyawa - 1);
-            bool selesaiKarenaNyawaHabis = Nyawa == 0;
-            ApakahPesananSelesai = selesaiKarenaNyawaHabis;
-
-            string pesanSalah = hasilPerbandingan < 0
-                ? $"Porsi masih kurang! Kamu menyajikan {jawabanPemain}, sedangkan pesanan pelanggan adalah {targetPesanan}."
-                : $"Porsi terlalu banyak! Kamu menyajikan {jawabanPemain}, melebihi pesanan pelanggan yaitu {targetPesanan}.";
-
-            HasilEvaluasi hasilSalah = new HasilEvaluasi(
-                apakahBenar: false,
-                poinDidapat: 0,
-                jawaban: jawabanPemain,
-                target: targetPesanan,
-                pesanEdukatif: pesanSalah,
-                sisaNyawa: Nyawa,
-                apakahPesananSelesai: selesaiKarenaNyawaHabis
-            );
-
-            SajianDievaluasi?.Invoke(this, hasilSalah);
-            return hasilSalah;
+            return hasil;
         }
 
-        private void PastikanPesananAktif()
+        private void SiapkanHidanganUntukPesananAktif()
         {
-            if (PesananAktif is null || MakananAktif is null)
+            Pesanan? pesanan = PesananAktif;
+            if (pesanan is null) return;
+
+            PilihHidangan(pesanan.Jenis);
+
+            int penyebutTarget = pesanan.TargetPecahan.Penyebut;
+            if (LevelAktif == 1)
+            {
+                _hidanganAktif!.PotongHidangan(penyebutTarget);
+            }
+            else if (LevelAktif == 3)
+            {
+                int potonganSenilai = penyebutTarget * 2 <= 12 ? penyebutTarget * 2 : penyebutTarget;
+                _hidanganAktif!.PotongHidangan(potonganSenilai);
+            }
+            // Pada Level 2, hidangan dibiarkan utuh (1 bagian) agar pemain memotong sendiri
+        }
+
+        private void SelesaikanRonde()
+        {
+            ProgresPemain progres = _penyimpanan.MuatProgres() ?? new ProgresPemain();
+            _penyimpanan.SimpanProgres(progres);
+            RondeSelesai?.Invoke(this, progres);
+        }
+
+        private void PastikanHidanganSiap()
+        {
+            PastikanBelumDisposed();
+
+            if (PesananAktif is null || _hidanganAktif is null)
             {
                 throw new OperasiDapurTidakValidException(
-                    "Belum ada pesanan aktif di DapurManager.",
-                    "Mulai pesanan terlebih dahulu sebelum memotong atau menyajikan makanan."
+                    "Belum ada pesanan atau hidangan aktif di meja.",
+                    "Mulai ronde permainan terlebih dahulu sebelum menyiapkan hidangan."
                 );
             }
+        }
+
+        private void PastikanBelumDisposed()
+        {
+            if (_disposed)
+            {
+                throw new ObjectDisposedException(nameof(DapurManager), "Sesi DapurManager sudah ditutup.");
+            }
+        }
+
+        public void Dispose()
+        {
+            if (_disposed) return;
+
+            _daftarPesanan.Clear();
+            _hidanganAktif = null;
+            _disposed = true;
+            GC.SuppressFinalize(this);
         }
     }
 }

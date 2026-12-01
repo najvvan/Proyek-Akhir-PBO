@@ -2,39 +2,59 @@ using System;
 
 namespace DapurPecahan.Logika
 {
-    public class PecahanTidakValidException : Exception
+    public class Cokelat : Makanan
     {
-        public string PesanEdukasi { get; }
-        public string KodeKesalahan { get; }
+        public int Baris { get; private set; }
+        public int Kolom { get; private set; }
 
-        public PecahanTidakValidException(string pesanTeknis, string pesanEdukasi)
-            : this(pesanTeknis, pesanEdukasi, "ERR_PECAHAN")
+        public Cokelat(int jumlahBagianAwal = 1)
+            : base("Cokelat", jumlahBagianAwal)
         {
+            AturDimensiOtomatis(jumlahBagianAwal);
         }
 
-        public PecahanTidakValidException(string pesanTeknis, string pesanEdukasi, string kodeKesalahan)
-            : base(pesanTeknis)
+        public void BagiKisi(int baris, int kolom)
         {
-            PesanEdukasi = pesanEdukasi;
-            KodeKesalahan = kodeKesalahan;
-        }
-    }
+            int totalPetak = baris * kolom;
+            if (baris < 1 || kolom < 1 || totalPetak < 2 || totalPetak > 12)
+            {
+                throw new OperasiDapurTidakValidException(
+                    $"Ukuran kisi cokelat tidak valid: {baris}x{kolom}.",
+                    "Batang cokelat hanya dapat dibagi menjadi 2 sampai 12 petak persegi panjang."
+                );
+            }
 
-    public class OperasiDapurTidakValidException : Exception
-    {
-        public string PesanEdukasi { get; }
-        public string KodeKesalahan { get; }
-
-        public OperasiDapurTidakValidException(string pesanTeknis, string pesanEdukasi)
-            : this(pesanTeknis, pesanEdukasi, "ERR_DAPUR")
-        {
+            Baris = baris;
+            Kolom = kolom;
+            base.PotongHidangan(totalPetak);
         }
 
-        public OperasiDapurTidakValidException(string pesanTeknis, string pesanEdukasi, string kodeKesalahan)
-            : base(pesanTeknis)
+        public override void PotongHidangan(int bagian)
         {
-            PesanEdukasi = pesanEdukasi;
-            KodeKesalahan = kodeKesalahan;
+            base.PotongHidangan(bagian);
+            AturDimensiOtomatis(bagian);
+        }
+
+        private void AturDimensiOtomatis(int totalBagian)
+        {
+            int barisTerbaik = 1;
+            for (int i = (int)Math.Sqrt(totalBagian); i >= 1; i--)
+            {
+                if (totalBagian % i == 0)
+                {
+                    barisTerbaik = i;
+                    break;
+                }
+            }
+
+            Baris = barisTerbaik;
+            Kolom = totalBagian / barisTerbaik;
+        }
+
+        public override string BuatPenjelasanVisual()
+        {
+            return $"{NamaHidangan} batang dibagi dalam kisi {Baris}x{Kolom} ({_jumlahBagian} petak), " +
+                   $"terpilih {JumlahTerpilih} petak ({HitungPecahanTerpilih()}).";
         }
     }
 }

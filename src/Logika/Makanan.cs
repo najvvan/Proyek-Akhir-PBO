@@ -4,80 +4,78 @@ namespace DapurPecahan.Logika
 {
     public abstract class Makanan
     {
-        private bool[] _statusPotongan;
+        protected int _jumlahBagian;
+        protected bool[] _potonganTerpilih;
 
-        public string Nama { get; protected set; }
-        public int TotalPotongan => _statusPotongan.Length;
-        public int JumlahTerpilih => _statusPotongan.Count(terpilih => terpilih);
+        public string NamaHidangan { get; protected set; }
+        public int JumlahBagian => _jumlahBagian;
+        public int JumlahTerpilih => _potonganTerpilih.Count(terpilih => terpilih);
 
-        protected Makanan(string nama) : this(nama, 1)
+        protected Makanan(string namaHidangan) : this(namaHidangan, 1)
         {
         }
 
-        protected Makanan(string nama, int jumlahPotonganAwal)
+        protected Makanan(string namaHidangan, int jumlahBagianAwal)
         {
-            if (jumlahPotonganAwal < 1 || jumlahPotonganAwal > 12)
+            if (jumlahBagianAwal < 1 || jumlahBagianAwal > 12)
             {
                 throw new OperasiDapurTidakValidException(
-                    $"Jumlah potongan awal tidak valid: {jumlahPotonganAwal}.",
-                    "Makanan hanya dapat dibagi antara 1 sampai 12 bagian sama besar."
+                    $"Jumlah bagian awal tidak valid: {jumlahBagianAwal}.",
+                    "Hidangan hanya dapat dibagi antara 1 sampai 12 bagian sama besar."
                 );
             }
 
-            Nama = nama;
-            _statusPotongan = new bool[jumlahPotonganAwal];
+            NamaHidangan = namaHidangan;
+            _jumlahBagian = jumlahBagianAwal;
+            _potonganTerpilih = new bool[jumlahBagianAwal];
         }
 
-        public void PotongMenjadi(int jumlahBagian)
+        public virtual void PotongHidangan(int bagian)
         {
-            if (jumlahBagian < 2 || jumlahBagian > 12)
+            if (bagian < 2 || bagian > 12)
             {
                 throw new OperasiDapurTidakValidException(
-                    $"Jumlah potongan tidak valid: {jumlahBagian}.",
-                    "Gunakan pisau untuk membagi makanan menjadi 2 sampai 12 bagian sama besar."
+                    $"Jumlah bagian potongan tidak valid: {bagian}.",
+                    "Gunakan alat potong untuk membagi hidangan menjadi 2 sampai 12 bagian sama besar."
                 );
             }
 
-            _statusPotongan = new bool[jumlahBagian];
+            _jumlahBagian = bagian;
+            _potonganTerpilih = new bool[bagian];
         }
 
-        public void KlikPotongan(int indeks)
+        public void PilihPotongan(int indeks)
         {
-            if (indeks < 0 || indeks >= _statusPotongan.Length)
+            if (indeks < 0 || indeks >= _potonganTerpilih.Length)
             {
                 throw new OperasiDapurTidakValidException(
                     $"Indeks potongan di luar batas: {indeks}.",
-                    "Potongan makanan yang dipilih tidak tersedia di talenan."
+                    "Potongan hidangan yang diklik tidak tersedia di atas talenan."
                 );
             }
 
-            _statusPotongan[indeks] = !_statusPotongan[indeks];
+            _potonganTerpilih[indeks] = !_potonganTerpilih[indeks];
         }
 
         public bool ApakahPotonganTerpilih(int indeks)
         {
-            if (indeks < 0 || indeks >= _statusPotongan.Length) return false;
-            return _statusPotongan[indeks];
+            if (indeks < 0 || indeks >= _potonganTerpilih.Length) return false;
+            return _potonganTerpilih[indeks];
         }
 
         public void ResetPilihan()
         {
-            for (int i = 0; i < _statusPotongan.Length; i++)
+            for (int i = 0; i < _potonganTerpilih.Length; i++)
             {
-                _statusPotongan[i] = false;
+                _potonganTerpilih[i] = false;
             }
         }
 
-        public Pecahan HitungPecahanSaatIni()
+        public Pecahan HitungPecahanTerpilih()
         {
-            return new Pecahan(JumlahTerpilih, TotalPotongan);
+            return new Pecahan(JumlahTerpilih, _jumlahBagian);
         }
 
-        public abstract int HitungBonusSkor();
-
-        public virtual string DeskripsiVisual()
-        {
-            return $"{Nama} terbagi menjadi {TotalPotongan} bagian sama besar ({JumlahTerpilih} terpilih).";
-        }
+        public abstract string BuatPenjelasanVisual();
     }
 }

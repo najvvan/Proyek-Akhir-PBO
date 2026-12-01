@@ -2,19 +2,33 @@ namespace DapurPecahan.Logika
 {
     public class KueBolu : Makanan
     {
-        public string Rasa { get; private set; }
+        public string Bentuk { get; private set; }
+        public int MaksIrisan { get; private set; }
 
-        public KueBolu(int jumlahPotongan = 1, string rasa = "Pandan")
-            : base("Kue Bolu", jumlahPotongan)
+        public KueBolu(int jumlahBagianAwal = 1, int maksIrisan = 12)
+            : base("Kue Bolu", jumlahBagianAwal)
         {
-            Rasa = rasa;
+            Bentuk = "Persegi Panjang";
+            MaksIrisan = maksIrisan;
         }
 
-        public override int HitungBonusSkor() => 20;
-
-        public override string DeskripsiVisual()
+        public void PotongIrisan(int irisan)
         {
-            return $"Loyang Kue Bolu {Rasa} dibagi {TotalPotongan} iris ({JumlahTerpilih} dipilih).";
+            if (irisan < 2 || irisan > MaksIrisan)
+            {
+                throw new OperasiDapurTidakValidException(
+                    $"Jumlah irisan kue bolu melebihi batas: {irisan} (maksimal {MaksIrisan}).",
+                    $"Kue bolu hanya dapat diiris menjadi 2 sampai {MaksIrisan} bagian sama besar."
+                );
+            }
+
+            PotongHidangan(irisan);
+        }
+
+        public override string BuatPenjelasanVisual()
+        {
+            return $"{NamaHidangan} berbentuk {Bentuk} dipotong menjadi {_jumlahBagian} irisan sejajar, " +
+                   $"terpilih {JumlahTerpilih} irisan ({HitungPecahanTerpilih()}).";
         }
     }
 }

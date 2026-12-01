@@ -4,10 +4,11 @@ namespace DapurPecahan.Logika
 {
     public class Pecahan : IEquatable<Pecahan>
     {
-        public int Pembilang { get; private set; }
-        public int Penyebut { get; private set; }
+        private int _pembilang;
+        private int _penyebut;
 
-        public double NilaiDesimal => (double)Pembilang / Penyebut;
+        public int Pembilang => _pembilang;
+        public int Penyebut => _penyebut;
 
         public Pecahan(int pembilang, int penyebut)
         {
@@ -15,7 +16,7 @@ namespace DapurPecahan.Logika
             {
                 throw new PecahanTidakValidException(
                     $"Penyebut tidak valid: {penyebut}.",
-                    "Penyebut harus lebih dari 0 karena satu makanan utuh tidak bisa dibagi menjadi nol bagian."
+                    "Penyebut harus lebih dari 0 karena satu makanan utuh tidak dapat dibagi menjadi nol bagian."
                 );
             }
 
@@ -23,7 +24,7 @@ namespace DapurPecahan.Logika
             {
                 throw new PecahanTidakValidException(
                     $"Pembilang tidak valid: {pembilang}.",
-                    "Jumlah potongan yang diambil (pembilang) tidak boleh negatif."
+                    "Jumlah potongan yang dipilih (pembilang) tidak boleh negatif."
                 );
             }
 
@@ -31,38 +32,39 @@ namespace DapurPecahan.Logika
             {
                 throw new PecahanTidakValidException(
                     $"Pembilang ({pembilang}) melebihi penyebut ({penyebut}).",
-                    "Pada pecahan dasar, potongan yang diambil tidak boleh melebihi jumlah potongan satu hidangan utuh."
+                    "Pada pecahan dasar, potongan yang diambil tidak boleh melebihi total potongan satu hidangan utuh."
                 );
             }
 
-            Pembilang = pembilang;
-            Penyebut = penyebut;
-        }
-
-        public bool SenilaiDengan(Pecahan lain)
-        {
-            if (lain is null) return false;
-            return (long)Pembilang * lain.Penyebut == (long)lain.Pembilang * Penyebut;
-        }
-
-        public int BandingkanDengan(Pecahan target)
-        {
-            if (target is null)
-                throw new ArgumentNullException(nameof(target));
-
-            long sisiKiri = (long)Pembilang * target.Penyebut;
-            long sisiKanan = (long)target.Pembilang * Penyebut;
-
-            if (sisiKiri < sisiKanan) return -1;
-            if (sisiKiri > sisiKanan) return 1;
-            return 0;
+            _pembilang = pembilang;
+            _penyebut = penyebut;
         }
 
         public Pecahan Sederhanakan()
         {
-            if (Pembilang == 0) return new Pecahan(0, 1);
-            int fpb = HitungFPB(Pembilang, Penyebut);
-            return new Pecahan(Pembilang / fpb, Penyebut / fpb);
+            if (_pembilang == 0) return new Pecahan(0, 1);
+
+            int fpb = HitungFPB(_pembilang, _penyebut);
+            return new Pecahan(_pembilang / fpb, _penyebut / fpb);
+        }
+
+        public bool IsSenilaiDengan(Pecahan other)
+        {
+            if (other is null) return false;
+            return (long)_pembilang * other._penyebut == (long)other._pembilang * _penyebut;
+        }
+
+        public int BandingkanDengan(Pecahan other)
+        {
+            if (other is null)
+                throw new ArgumentNullException(nameof(other));
+
+            long sisiKiri = (long)_pembilang * other._penyebut;
+            long sisiKanan = (long)other._pembilang * _penyebut;
+
+            if (sisiKiri < sisiKanan) return -1;
+            if (sisiKiri > sisiKanan) return 1;
+            return 0;
         }
 
         private static int HitungFPB(int a, int b)
@@ -76,16 +78,16 @@ namespace DapurPecahan.Logika
             return a;
         }
 
-        public override string ToString() => $"{Pembilang}/{Penyebut}";
+        public override string ToString() => $"{_pembilang}/{_penyebut}";
 
-        public bool Equals(Pecahan? other) => other is not null && SenilaiDengan(other);
+        public bool Equals(Pecahan? other) => other is not null && IsSenilaiDengan(other);
 
         public override bool Equals(object? obj) => obj is Pecahan p && Equals(p);
 
         public override int GetHashCode()
         {
             Pecahan sederhana = Sederhanakan();
-            return HashCode.Combine(sederhana.Pembilang, sederhana.Penyebut);
+            return HashCode.Combine(sederhana._pembilang, sederhana._penyebut);
         }
     }
 }
