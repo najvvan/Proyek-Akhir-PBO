@@ -24,7 +24,7 @@ public class FormUtama : Form
             TextAlign = ContentAlignment.MiddleCenter,
             Size = new Size(800,80),
             Location = new Point(200, 130),
-            AutoSize = false;
+            AutoSize = false
         };
 
         Label lblSubjudul = new Label
@@ -40,5 +40,78 @@ public class FormUtama : Form
 
         Controls.Add(lblJudul);
         Controls.Add(lblSubjudul);
+
+        Button btnMulai = BuatTombol("Mulai", 90, Color.FromArgb(49, 137, 232));
+        Button btnLevel = BuatTombol("Level", 440, Color.FromArgb(223, 235, 252));
+        Button btnCaraMain = BuatTombol("Cara Main", 790, Color.FromArgb(223,235,252));
+
+        btnMulai.ForeColor = Color.White;
+
+        Controls.Add(btnMulai);
+        Controls.Add(btnLevel);
+        Controls.Add(btnCaraMain);
+
+        btnMulai.Click += (sender, e) =>
+        {
+            using FormDapur formDapur = new FormDapur();
+            formDapur.ShowDialog(this);
+        };
+
+        btnLevel.Click += (sender, e) =>
+        {
+            using FormPilihLevel formLevel = new FormPilihLevel();
+            formLevel.ShowDialog(this);
+        };
+
+        btnCaraMain.Click += (sender, e) =>
+        {
+            using FormCaraMain formCaraMain = new FormCaraMain();
+            formCaraMain.ShowDialog(this);
+        };
+
+        Label  lblLevel = new Label
+        {
+            Text = "Level 1 Terbuka",
+            Font = new Font("Segoe UI", 15, FontStyle.Bold),
+            ForeColor = Color.FromArgb(30, 65, 115),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Size = new Size(250, 50),
+            Location = new Point(320, 520),
+            AutoSize = false
+        };
+
+        Label lblBintang = new Label
+        {
+            Text = "☆☆☆",
+            Font = new Font("Segoe UI", 27),
+            ForeColor = Color.FromArgb(220, 160, 30),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Size = new Size(280, 55),
+            Location = new Point(590, 515),
+            AutoSize = false
+        };
+
+        Controls.Add(lblLevel);
+        Controls.Add(lblBintang);
+    }
+
+    private Button BuatTombol(string teks, int posisiX, Color warna)
+    {
+        Button tombol = new Button
+        {
+            Text = teks,
+            Font = new Font("Segoe UI", 16, FontStyle.Bold),
+            ForeColor = Color.FromArgb(30, 65, 115),
+            BackColor = warna,
+            Size = new Size(320, 75),
+            Location = new Point(posisiX, 350),
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand,
+            UseVisualStyleBackColor = false
+        };
+
+        tombol.FlatAppearance.BorderSize = 0;
+
+        return tombol;
     }
 }
