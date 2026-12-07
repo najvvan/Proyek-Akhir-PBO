@@ -1,6 +1,5 @@
 using System;
 using System.Drawing;
-using System.Net.Sockets;
 using System.Windows.Forms;
 
 namespace Aplikasi;
@@ -65,7 +64,8 @@ public class FormUtama : Form
 
         btnCaraMain.Click += (sender, e) =>
         {
-            MessageBox.Show("Halaman petunjuk akan dibuat berikutnya.", "Cara Main", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using FormCaraMain formCaraMain = new FormCaraMain();
+            formCaraMain.ShowDialog(this);
         };
 
         Label  lblLevel = new Label
