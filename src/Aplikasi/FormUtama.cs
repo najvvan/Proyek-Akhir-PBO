@@ -40,5 +40,35 @@ public class FormUtama : Form
 
         Controls.Add(lblJudul);
         Controls.Add(lblSubjudul);
+
+        Button btnMulai = BuatTombol("Mulai", 90, Color.FromArgb(49, 137, 232));
+        Button btnLevel = BuatTombol("Level", 440, Color.FromArgb(223, 235, 252));
+        Button btnCaraMain = BuatTombol("Cara Main", 790, Color.FromArgb(223,235,252));
+
+        btnMulai.ForeColor = Color.White;
+
+        Controls.Add(btnMulai);
+        Controls.Add(btnLevel);
+        Controls.Add(btnCaraMain);
+    }
+
+    private Button BuatTombol(string teks, int posisiX, Color warna)
+    {
+        Button tombol = new Button
+        {
+            Text = teks,
+            Font = new Font("Segoe UI", 16, FontStyle.Bold),
+            ForeColor = Color.FromArgb(30, 65, 115),
+            BackColor = warna,
+            Size = new Size(320, 75),
+            Location = new Point(posisiX, 350),
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand,
+            UseVisualStyleBackColor = false
+        };
+
+        tombol.FlatAppearance.BorderSize = 0;
+
+        return tombol;
     }
 }
