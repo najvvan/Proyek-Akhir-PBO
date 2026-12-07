@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Logika;
+using DapurPecahan.Logika;
 
 namespace Aplikasi.Services;
 
@@ -23,11 +23,21 @@ public class PenyimpananBerkas : IPenyimpanan
 
     public string? Muat(string kunci) => _data.TryGetValue(kunci, out var nilai) ? nilai : null;
 
+    public ProgresPemain? MuatProgres()
+    {
+        throw new NotImplementedException();
+    }
+
     public void Simpan(string kunci, string nilai)
     {
         _data[kunci] = nilai;
         try { File.WriteAllText(_jalur, JsonSerializer.Serialize(_data)); }
         catch (IOException) { /* tidak tersimpan; aplikasi tetap berjalan */ }
+    }
+
+    public void SimpanProgres(ProgresPemain progres)
+    {
+        throw new NotImplementedException();
     }
 
     private Dictionary<string, string> Baca()
