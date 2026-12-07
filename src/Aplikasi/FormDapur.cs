@@ -172,8 +172,8 @@ public class FormDapur : Form
         // Membuat tempat untuk gambar makanan
         PictureBox pbMakanan = new PictureBox
         {
-            Location = new Point(225, 75),
-            Size = new Size(300, 220),
+            Location = new Point(275, 75),
+            Size = new Size(200, 200),
             SizeMode = PictureBoxSizeMode.Zoom,
             BackColor = Color.Transparent
         };
@@ -188,8 +188,84 @@ public class FormDapur : Form
             MessageBox.Show($"Gambar tidak ditemukan: {namaGambar}", "Dapur Pecahan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
+        Label lblTerpilih = new Label
+        {
+            Text = "Terpilih: 0/2 bagian",
+            Font = new Font("Segoe UI", 14, FontStyle.Bold),
+            ForeColor = Color.FromArgb(30, 65, 115),
+            Location = new Point(225, 275),
+            Size = new Size(300, 35),
+            TextAlign = ContentAlignment.MiddleCenter,
+            AutoSize = false
+        };
+
         pnlMakanan.Controls.Add(lblAreaMakanan);
         pnlMakanan.Controls.Add(pbMakanan);
+        pnlMakanan.Controls.Add(lblTerpilih);
+
+        bool[] bagianTerpilih = new bool[2];
+
+        pbMakanan.MouseClick += (sender, e) =>
+        {
+            float tengahX = pbMakanan.Width / 2f;
+            float tengahY = pbMakanan.Height / 2f;
+
+            float dx = e.X - tengahX;
+            float dy = e.Y - tengahY;
+
+            float radius = 78f;
+
+            // Klik di luar lingkaran tidak dihitung
+            if (dx * dx + dy * dy > radius * radius)
+            {
+                return;
+            }
+
+            // Bagian kiri = 0, bagian kanan = 1
+            int bagian = e.X < tengahX ? 0 : 1;
+
+            bagianTerpilih[bagian] = !bagianTerpilih[bagian];
+
+            int jumlahTerpilih = 0;
+
+            foreach (bool dipilih in bagianTerpilih)
+            {
+                if (dipilih)
+                {
+                    jumlahTerpilih++;
+                }
+            }
+
+            lblTerpilih.Text = $"Terpilih: {jumlahTerpilih}/2 bagian";
+
+            pbMakanan.Invalidate();
+        };
+
+        pbMakanan.Paint += (sender, e) =>
+        {
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+
+            using SolidBrush warnaPilihan = new SolidBrush(Color.FromArgb(90, 50, 140, 240));
+            using Pen garisPotongan = new Pen(Color.FromArgb(110, 65, 40), 2);
+
+            Rectangle areaPizza = new Rectangle(22, 22, 156, 156);
+
+            if (bagianTerpilih[0])
+            {
+                e.Graphics.FillPie(warnaPilihan, areaPizza, 90, 180);
+            }
+
+            if (bagianTerpilih[1])
+            {
+                e.Graphics.FillPie(warnaPilihan, areaPizza, 270, 180);
+            }
+
+            int tengahXPizza = areaPizza.Left + areaPizza.Width / 2;
+
+            e.Graphics.DrawLine(garisPotongan, tengahXPizza, areaPizza.Top + 5, tengahXPizza, areaPizza.Bottom - 5);
+        };
+
+        pbMakanan.Cursor = Cursors.Hand;
 
         Label lblUmpanBalik = new Label
         {
