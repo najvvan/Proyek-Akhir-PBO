@@ -53,7 +53,8 @@ public class FormUtama : Form
 
         btnMulai.Click += (sender, e) =>
         {
-            MessageBox.Show("Halaman permainan akan dibuat berikutnya.", "Mulai", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using FormDapur formDapur = new FormDapur();
+            formDapur.ShowDialog(this);
         };
 
         btnLevel.Click += (sender, e) =>
