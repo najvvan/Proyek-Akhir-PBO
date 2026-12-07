@@ -166,17 +166,6 @@ public class FormDapur : Form
             TextAlign = ContentAlignment.MiddleCenter
         };
 
-        Label lblPlaceholder = new Label
-        {
-            Text = "Visual potongan makanan akan ditambahkan.",
-            Font = new Font("Segoe UI", 14),
-            ForeColor = Color.Gray,
-            Location = new Point(45, 125),
-            Size = new Size(660, 65),
-            TextAlign = ContentAlignment.MiddleCenter,
-            AutoSize = false
-        };
-
         // Menentukan lokasi gambar makanan
         string jalurGambar = Path.Combine(AppContext.BaseDirectory, "Assets", namaGambar);
 
@@ -210,11 +199,46 @@ public class FormDapur : Form
             AutoSize = false
         };
 
+        Label lblPembagian = new Label
+        {
+            Text= "Bagi pizza:",
+            Font = new Font("Segoe UI", 13, FontStyle.Bold),
+            ForeColor = Color.FromArgb(30, 65, 115),
+            Location = new Point(25, 105),
+            Size = new Size(165, 35),
+            TextAlign = ContentAlignment.MiddleLeft
+        };
+
+        ComboBox cmbPembagian = new ComboBox
+        {
+            Location = new Point(25, 145),
+            Size = new Size(165, 40),
+            Font = new Font("Segoe UI", 13),
+            DropDownStyle = ComboBoxStyle.DropDownList
+        };
+
+        bool[] bagianTerpilih = new bool[2];
+
+        // Ketika pemain mengganti jumlah pembagian
+        cmbPembagian.SelectedIndexChanged += (sender, e) =>
+        {
+            int jumlahBagian = cmbPembagian.SelectedIndex == 0 ? 2 : 4;
+
+            pengelola.PotongHidanganDiMeja(jumlahBagian);
+            bagianTerpilih = new bool[jumlahBagian];
+            lblTerpilih.Text = $"Terpilih: 0/{jumlahBagian} bagian";
+
+            pbMakanan.Invalidate();
+        };
+
+        cmbPembagian.Items.Add("2 bagian");
+        cmbPembagian.Items.Add("4 bagian");
+
         pnlMakanan.Controls.Add(lblAreaMakanan);
         pnlMakanan.Controls.Add(pbMakanan);
         pnlMakanan.Controls.Add(lblTerpilih);
-
-        bool[] bagianTerpilih = new bool[2];
+        pnlMakanan.Controls.Add(lblPembagian);
+        pnlMakanan.Controls.Add(cmbPembagian);
 
         pbMakanan.MouseClick += (sender, e) =>
         {
@@ -232,10 +256,12 @@ public class FormDapur : Form
                 return;
             }
 
-            // Bagian kiri = 0, bagian kanan = 1
-            int bagian = e.X < tengahX ? 0 : 1;
+            int jumlahBagian = bagianTerpilih.Length;
+            double sudut = Math.Atan2(dy, dx) * 180 / Math.PI;
+            sudut = (sudut + 450) % 360;
 
-            bagianTerpilih[bagian] = !bagianTerpilih[bagian];
+            int indeks = (int)(sudut / (360.0 / jumlahBagian));
+            bagianTerpilih[indeks] = !bagianTerpilih[indeks];
 
             int jumlahTerpilih = 0;
 
@@ -247,7 +273,7 @@ public class FormDapur : Form
                 }
             }
 
-            lblTerpilih.Text = $"Terpilih: {jumlahTerpilih}/2 bagian";
+            lblTerpilih.Text = $"Terpilih: {jumlahTerpilih}/{jumlahBagian} bagian";
 
             pbMakanan.Invalidate();
         };
@@ -256,24 +282,37 @@ public class FormDapur : Form
         {
             e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
-            using SolidBrush warnaPilihan = new SolidBrush(Color.FromArgb(90, 50, 140, 240));
-            using Pen garisPotongan = new Pen(Color.FromArgb(110, 65, 40), 2);
+            int jumlahBagian = bagianTerpilih.Length;
 
             Rectangle areaPizza = new Rectangle(22, 22, 156, 156);
 
-            if (bagianTerpilih[0])
+            float tengahX = areaPizza.Left + areaPizza.Width / 2f;
+            float tengahY = areaPizza.Top + areaPizza.Height / 2f;
+            float radius = areaPizza.Width / 2f;
+
+            float sudutPerBagian = 360f / jumlahBagian;
+
+            using SolidBrush warnaPilihan = new SolidBrush(Color.FromArgb(90, 50, 140, 240));
+            using Pen garisPotongan = new Pen(Color.FromArgb(110, 65, 40), 2);
+
+            // Mewarnai potongan yang dipilih
+            for (int i = 0; i < jumlahBagian; i++)
             {
-                e.Graphics.FillPie(warnaPilihan, areaPizza, 90, 180);
+                if (bagianTerpilih[i])
+                {
+                    e.Graphics.FillPie(warnaPilihan, areaPizza, -90 + i * sudutPerBagian, sudutPerBagian);
+                }
             }
 
-            if (bagianTerpilih[1])
+            // Menggambar garis pembagian
+            for (int i = 0; i < jumlahBagian; i++)
             {
-                e.Graphics.FillPie(warnaPilihan, areaPizza, 270, 180);
+                double sudut = (-90 + i * sudutPerBagian) * Math.PI / 180;
+                float ujungX = tengahX + (radius - 5) * (float)Math.Cos(sudut);
+                float ujungY = tengahY + (radius - 5) * (float)Math.Sin(sudut);
+
+                e.Graphics.DrawLine(garisPotongan, tengahX, tengahY, ujungX, ujungY);
             }
-
-            int tengahXPizza = areaPizza.Left + areaPizza.Width / 2;
-
-            e.Graphics.DrawLine(garisPotongan, tengahXPizza, areaPizza.Top + 5, tengahXPizza, areaPizza.Bottom - 5);
         };
 
         pbMakanan.Cursor = Cursors.Hand;
