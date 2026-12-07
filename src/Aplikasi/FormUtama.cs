@@ -24,7 +24,7 @@ public class FormUtama : Form
             TextAlign = ContentAlignment.MiddleCenter,
             Size = new Size(800,80),
             Location = new Point(200, 130),
-            AutoSize = false;
+            AutoSize = false
         };
 
         Label lblSubjudul = new Label
