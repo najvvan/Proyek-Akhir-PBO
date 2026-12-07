@@ -22,9 +22,7 @@ public class FormDapur : Form
 
         var daftarPesanan = bankPesanan.AmbilBerdasarkanLevel(1);
 
-        Pesanan pesananPertama = daftarPesanan[0];
-
-        JenisHidangan jenisDitampilkan = pesananPertama.Jenis;
+        JenisHidangan jenisDitampilkan = JenisHidangan.Pizza;
 
         DapurManager pengelola = new DapurManager(new PenyimpananMemori());
 
@@ -35,14 +33,6 @@ public class FormDapur : Form
         FormClosed += (sender, e) =>
         {
             pengelola.Dispose();
-        };
-
-        string namaGambar = pesananPertama.Jenis switch
-        {
-            JenisHidangan.Pizza => "pizza_utuh.png",
-            JenisHidangan.Cokelat => "cokelat_utuh.png",
-            JenisHidangan.KueBolu => "bolu_utuh.png",
-            _ => throw new NotSupportedException("Jenis makanan belum tersedia.")
         };
 
         Label lblJudul = new Label
@@ -117,7 +107,7 @@ public class FormDapur : Form
 
         Label lblIsiPesanan = new Label
         {
-            Text = pesananPertama.Petunjuk,
+            Text = "",
             Font = new Font("Segoe UI", 13),
             ForeColor = Color.FromArgb(30, 65, 115),
             BackColor = Color.Transparent,
@@ -168,48 +158,30 @@ public class FormDapur : Form
             TextAlign = ContentAlignment.MiddleCenter
         };
 
-        // Menentukan lokasi gambar makanan
-        string jalurGambar = Path.Combine(AppContext.BaseDirectory, "Assets", namaGambar);
-
         // Membuat tempat untuk gambar makanan
         PictureBox pbMakanan = new PictureBox
         {
-            Location = new Point(275, 75),
+            Location = new Point(275, 60),
             Size = new Size(200, 200),
             SizeMode = PictureBoxSizeMode.Zoom,
             BackColor = Color.Transparent
         };
 
-        if (File.Exists(jalurGambar))
-        {
-            using Image sumber = Image.FromFile(jalurGambar);
-            pbMakanan.Image = new Bitmap(sumber);
-        }
-        else
-        {
-            MessageBox.Show($"Gambar tidak ditemukan: {namaGambar}", "Dapur Pecahan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-
         Label lblTerpilih = new Label
         {
-            Text = "Terpilih: 0/2 bagian",
+            Text = "",
             Font = new Font("Segoe UI", 14, FontStyle.Bold),
             ForeColor = Color.FromArgb(30, 65, 115),
-            Location = new Point(225, 275),
-            Size = new Size(300, 35),
+            Location = new Point(225, 265),
+            Size = new Size(300, 40),
             TextAlign = ContentAlignment.MiddleCenter,
-            AutoSize = false
+            AutoSize = false,
+            BackColor = Color.White
         };
 
         Label lblPembagian = new Label
         {
-            Text = jenisDitampilkan switch
-            {
-                JenisHidangan.Pizza => "Bagi pizza:",
-                JenisHidangan.Cokelat => "Bagi cokelat:",
-                JenisHidangan.KueBolu => "Bagi bolu:",
-                _ => "Bagi makanan:"
-            },
+            Text = "",
             Font = new Font("Segoe UI", 13, FontStyle.Bold),
             ForeColor = Color.FromArgb(30, 65, 115),
             Location = new Point(25, 95),
@@ -228,16 +200,23 @@ public class FormDapur : Form
 
         bool[] bagianTerpilih = new bool[2];
 
+        void AturJumlahBagian(int jumlahBagian)
+        {
+            pengelola.PotongHidanganDiMeja(jumlahBagian);
+
+            bagianTerpilih = new bool[jumlahBagian];
+
+            lblTerpilih.Text = $"Terpilih: 0/{jumlahBagian} bagian";
+
+            pbMakanan.Invalidate();
+        }
+
         // Ketika pemain mengganti jumlah pembagian
         cmbPembagian.SelectedIndexChanged += (sender, e) =>
         {
             int jumlahBagian = cmbPembagian.SelectedIndex == 0 ? 2 : 4;
 
-            pengelola.PotongHidanganDiMeja(jumlahBagian);
-            bagianTerpilih = new bool[jumlahBagian];
-            lblTerpilih.Text = $"Terpilih: 0/{jumlahBagian} bagian";
-
-            pbMakanan.Invalidate();
+            AturJumlahBagian(jumlahBagian);
         };
 
         cmbPembagian.Items.Add("2 bagian");
@@ -437,8 +416,107 @@ public class FormDapur : Form
 
         btnSajikan.FlatAppearance.BorderSize = 0;
 
+        bool menungguLanjut = false;
+
+        int nomorPesanan = 1;
+
+        void TampilkanPesananAktif()
+        {
+            // Mengambil pesanan yang sedang berjalan
+            Pesanan? pesanan = pengelola.PesananAktif;
+
+            if (pesanan == null)
+            {
+                lblUmpanBalik.Text = "Selamat! Semua pesanan Level 1 selesai.";
+                lblUmpanBalik.BackColor = Color.FromArgb(220, 245, 225);
+                lblUmpanBalik.ForeColor = Color.FromArgb(35, 115, 60);
+
+                btnSajikan.Text = "Selesai";
+                btnSajikan.Enabled = false;
+                pbMakanan.Enabled = false;
+                cmbPembagian.Enabled = false;
+
+                return;
+            }
+
+            // Memperbarui jenis makanan
+            jenisDitampilkan = pesanan.Jenis;
+
+            lblIsiPesanan.Text = pesanan.Petunjuk;
+            lblStatus.Text = $"Level 1 | Pesanan {nomorPesanan}";
+
+            lblPembagian.Text = jenisDitampilkan switch
+            {
+                JenisHidangan.Pizza => "Bagi pizza:",
+                JenisHidangan.Cokelat => "Bagi cokelat:",
+                JenisHidangan.KueBolu => "Bagi bolu:",
+                _ => "Bagi makanan:"
+            };
+
+            string namaGambarBaru = jenisDitampilkan switch
+            {
+                JenisHidangan.Pizza => "pizza_utuh.png",
+                JenisHidangan.Cokelat => "cokelat_utuh.png",
+                JenisHidangan.KueBolu => "bolu_utuh.png",
+                _ => throw new NotSupportedException(
+                    "Jenis makanan belum tersedia.")
+            };
+
+            string jalurGambarBaru = Path.Combine(AppContext.BaseDirectory, "Assets", namaGambarBaru);
+
+            if (File.Exists(jalurGambarBaru))
+            {
+                using Image sumber = Image.FromFile(jalurGambarBaru);
+
+                Image? gambarLama = pbMakanan.Image;
+                pbMakanan.Image = new Bitmap(sumber);
+                gambarLama?.Dispose();
+            }
+            else
+            {
+                MessageBox.Show($"Gambar tidak ditemukan: {namaGambarBaru}", "Dapur Pecahan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+
+            int jumlahBagian = pesanan.TargetPecahan.Penyebut;
+
+            if (jumlahBagian == 2 || jumlahBagian == 4)
+            {
+                int indeksPilihan = jumlahBagian == 2 ? 0 : 1;
+
+                if (cmbPembagian.SelectedIndex != indeksPilihan)
+                {
+                    cmbPembagian.SelectedIndex = indeksPilihan;
+                }
+                else
+                {
+                    AturJumlahBagian(jumlahBagian);
+                }
+            }
+
+            menungguLanjut = false;
+
+            btnSajikan.Text = "Sajikan";
+            btnSajikan.Enabled = true;
+
+            pbMakanan.Enabled = true;
+            cmbPembagian.Enabled = true;
+
+            lblUmpanBalik.Text = "Pilih potongan makanan sesuai pesanan.";
+            lblUmpanBalik.BackColor = Color.FromArgb(235, 243, 255);
+            lblUmpanBalik.ForeColor = Color.FromArgb(75, 100, 135);
+
+            pbMakanan.Invalidate();
+        }
+
         btnSajikan.Click += (sender, e) =>
         {
+            if (menungguLanjut)
+            {
+                nomorPesanan++;
+                TampilkanPesananAktif();
+                return;
+            }
+
             int jumlahTerpilih = 0;
 
             foreach (bool dipilih in bagianTerpilih)
@@ -475,9 +553,20 @@ public class FormDapur : Form
                 lblUmpanBalik.BackColor = Color.FromArgb(220, 245, 225);
                 lblUmpanBalik.ForeColor = Color.FromArgb(35, 115, 60);
 
-                // Soal berikutnya dibuat di step selanjutnya
-                btnSajikan.Enabled = false;
-                pbMakanan.Enabled = false;
+                if (pengelola.PesananAktif != null)
+                {
+                    menungguLanjut = true;
+
+                    btnSajikan.Text = "Lanjut";
+                    btnSajikan.Enabled = true;
+
+                    pbMakanan.Enabled = false;
+                    cmbPembagian.Enabled = false;
+                }
+                else
+                {
+                    TampilkanPesananAktif();
+                }
             }
             else
             {
@@ -500,5 +589,7 @@ public class FormDapur : Form
         Controls.Add(lblUmpanBalik);
         Controls.Add(btnKembali);
         Controls.Add(btnSajikan);
+
+        TampilkanPesananAktif();
     }
 }
