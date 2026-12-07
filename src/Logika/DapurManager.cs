@@ -184,6 +184,15 @@ namespace DapurPecahan.Logika
         private void SelesaikanRonde()
         {
             ProgresPemain progres = _penyimpanan.MuatProgres() ?? new ProgresPemain();
+
+            if (Skor > progres.SkorTertinggi)
+                progres.SkorTertinggi = Skor;
+
+            progres.TotalSoalSelesai += _indeksPesananAktif;
+
+            if (Nyawa > 0 && LevelAktif < 3 && progres.LevelTertinggiTerbuka <= LevelAktif)
+                progres.LevelTertinggiTerbuka = LevelAktif + 1;
+
             _penyimpanan.SimpanProgres(progres);
             RondeSelesai?.Invoke(this, progres);
         }

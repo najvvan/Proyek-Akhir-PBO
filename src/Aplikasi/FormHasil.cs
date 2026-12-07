@@ -5,7 +5,10 @@ using System.Windows.Forms;
 namespace Aplikasi;
 
 public class FormHasil : Form
+
 {
+    public bool LanjutKeLevelBerikutnya { get; private set; }
+
     public FormHasil(int level, int jumlahBerhasil, int totalPesanan)
     {
         Text = "Dapur Pecahan - Hasil Permainan";
@@ -83,25 +86,22 @@ public class FormHasil : Form
             TextAlign = ContentAlignment.MiddleCenter
         };
 
+        bool bisaLanjut = semuaBerhasil && level < 3;
+
         Button btnKembali = new Button
         {
             Text = "Kembali ke Level",
             Font = new Font("Segoe UI", 16, FontStyle.Bold),
-            ForeColor = Color.White,
-            BackColor = Color.FromArgb(59, 135, 236),
-            Location = new Point(440, 555),
+            ForeColor = bisaLanjut ? Color.FromArgb(30, 65, 115) : Color.White,
+            BackColor = bisaLanjut ? Color.FromArgb(223, 235, 252) : Color.FromArgb(59, 135, 236),
+            Location = new Point(bisaLanjut ? 260 : 440, 555),
             Size = new Size(320, 65),
             FlatStyle = FlatStyle.Flat,
             Cursor = Cursors.Hand,
             UseVisualStyleBackColor = false
         };
-
         btnKembali.FlatAppearance.BorderSize = 0;
-
-        btnKembali.Click += (sender, e) =>
-        {
-            Close();
-        };
+        btnKembali.Click += (sender, e) => Close();
 
         Controls.Add(lblJudul);
         Controls.Add(lblLevel);
@@ -110,5 +110,28 @@ public class FormHasil : Form
         Controls.Add(lblKeterangan);
         Controls.Add(lblPesan);
         Controls.Add(btnKembali);
+
+        if (bisaLanjut)
+        {
+            Button btnLanjut = new Button
+            {
+                Text = $"Lanjut Level {level + 1}",
+                Font = new Font("Segoe UI", 16, FontStyle.Bold),
+                ForeColor = Color.White,
+                BackColor = Color.FromArgb(59, 135, 236),
+                Location = new Point(620, 555),
+                Size = new Size(320, 65),
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
+                UseVisualStyleBackColor = false
+            };
+            btnLanjut.FlatAppearance.BorderSize = 0;
+            btnLanjut.Click += (sender, e) =>
+            {
+                LanjutKeLevelBerikutnya = true;
+                Close();
+            };
+            Controls.Add(btnLanjut);
+        }
     }
 }

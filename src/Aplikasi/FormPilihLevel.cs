@@ -1,11 +1,17 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using DapurPecahan.Logika;
 
 namespace Aplikasi;
 
 public class FormPilihLevel : Form
 {
+    private readonly IPenyimpanan _penyimpanan = new PenyimpananJson();
+    private Panel? _kartuLevel1;
+    private Panel? _kartuLevel2;
+    private Panel? _kartuLevel3;
+
     public FormPilihLevel()
     {
         Text = "Dapur Pecahan - Pilih Level";
@@ -38,24 +44,30 @@ public class FormPilihLevel : Form
             Cursor = Cursors.Hand,
             UseVisualStyleBackColor = false
         };
-
         btnKembali.FlatAppearance.BorderSize = 0;
-
-        btnKembali.Click += (sender, e) =>
-        {
-            Close();
-        };
+        btnKembali.Click += (sender, e) => Close();
 
         Controls.Add(lblJudul);
         Controls.Add(btnKembali);
 
-        Panel level1 = BuatKartuLevel(1, "Pecahan Dasar", 80, true);
-        Panel level2 = BuatKartuLevel(2, "Membandingkan Pecahan", 440, false);
-        Panel level3 = BuatKartuLevel(3, "Pecahan Senilai", 800, false);
+        MuatKartuLevel();
+    }
 
-        Controls.Add(level1);
-        Controls.Add(level2);
-        Controls.Add(level3);
+    private void MuatKartuLevel()
+    {
+        if (_kartuLevel1 != null) Controls.Remove(_kartuLevel1);
+        if (_kartuLevel2 != null) Controls.Remove(_kartuLevel2);
+        if (_kartuLevel3 != null) Controls.Remove(_kartuLevel3);
+
+        int levelTerbuka = _penyimpanan.MuatProgres()?.LevelTertinggiTerbuka ?? 1;
+
+        _kartuLevel1 = BuatKartuLevel(1, "Pecahan Dasar", 80, levelTerbuka >= 1);
+        _kartuLevel2 = BuatKartuLevel(2, "Membandingkan Pecahan", 440, levelTerbuka >= 2);
+        _kartuLevel3 = BuatKartuLevel(3, "Pecahan Senilai", 800, levelTerbuka >= 3);
+
+        Controls.Add(_kartuLevel1);
+        Controls.Add(_kartuLevel2);
+        Controls.Add(_kartuLevel3);
     }
 
     private Panel BuatKartuLevel(int nomor, string namaLevel, int posisiX, bool terbuka)
@@ -102,6 +114,22 @@ public class FormPilihLevel : Form
             Enabled = terbuka,
             Cursor = terbuka ? Cursors.Hand : Cursors.Default,
             UseVisualStyleBackColor = false
+        };
+
+        btnPilih.Click += (sender, e) =>
+        {
+            int levelDimainkan = nomor;
+            while (levelDimainkan <= 3)
+            {
+                using FormDapur formDapur = new FormDapur(levelDimainkan);
+                formDapur.ShowDialog(this);
+
+                if (formDapur.LanjutLevelBerikutnya)
+                    levelDimainkan++;
+                else
+                    break;
+            }
+            MuatKartuLevel();
         };
 
         btnPilih.FlatAppearance.BorderSize = 0;

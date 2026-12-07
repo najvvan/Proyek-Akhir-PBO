@@ -1,11 +1,16 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using DapurPecahan.Logika;
 
 namespace Aplikasi;
 
 public class FormUtama : Form
 {
+    private readonly IPenyimpanan _penyimpanan = new PenyimpananJson();
+    private readonly Label _lblLevel;
+    private readonly Label _lblBintang;
+
     public FormUtama()
     {
         Text = "Dapur Pecahan";
@@ -22,7 +27,7 @@ public class FormUtama : Form
             Font = new Font("Segoe UI", 34, FontStyle.Bold),
             ForeColor = Color.FromArgb(30, 65, 115),
             TextAlign = ContentAlignment.MiddleCenter,
-            Size = new Size(800,80),
+            Size = new Size(800, 80),
             Location = new Point(200, 130),
             AutoSize = false
         };
@@ -43,7 +48,7 @@ public class FormUtama : Form
 
         Button btnMulai = BuatTombol("Mulai", 90, Color.FromArgb(49, 137, 232));
         Button btnLevel = BuatTombol("Level", 440, Color.FromArgb(223, 235, 252));
-        Button btnCaraMain = BuatTombol("Cara Main", 790, Color.FromArgb(223,235,252));
+        Button btnCaraMain = BuatTombol("Cara Main", 790, Color.FromArgb(223, 235, 252));
 
         btnMulai.ForeColor = Color.White;
 
@@ -51,25 +56,7 @@ public class FormUtama : Form
         Controls.Add(btnLevel);
         Controls.Add(btnCaraMain);
 
-        btnMulai.Click += (sender, e) =>
-        {
-            using FormDapur formDapur = new FormDapur();
-            formDapur.ShowDialog(this);
-        };
-
-        btnLevel.Click += (sender, e) =>
-        {
-            using FormPilihLevel formLevel = new FormPilihLevel();
-            formLevel.ShowDialog(this);
-        };
-
-        btnCaraMain.Click += (sender, e) =>
-        {
-            using FormCaraMain formCaraMain = new FormCaraMain();
-            formCaraMain.ShowDialog(this);
-        };
-
-        Label  lblLevel = new Label
+        _lblLevel = new Label
         {
             Text = "Level 1 Terbuka",
             Font = new Font("Segoe UI", 15, FontStyle.Bold),
@@ -80,7 +67,7 @@ public class FormUtama : Form
             AutoSize = false
         };
 
-        Label lblBintang = new Label
+        _lblBintang = new Label
         {
             Text = "☆☆☆",
             Font = new Font("Segoe UI", 27),
@@ -91,8 +78,49 @@ public class FormUtama : Form
             AutoSize = false
         };
 
-        Controls.Add(lblLevel);
-        Controls.Add(lblBintang);
+        Controls.Add(_lblLevel);
+        Controls.Add(_lblBintang);
+
+        btnMulai.Click += (sender, e) =>
+        {
+            int levelAktif = _penyimpanan.MuatProgres()?.LevelTertinggiTerbuka ?? 1;
+            while (levelAktif <= 3)
+            {
+                using FormDapur formDapur = new FormDapur(levelAktif);
+                formDapur.ShowDialog(this);
+
+                if (formDapur.LanjutLevelBerikutnya)
+                    levelAktif++;
+                else
+                    break;
+            }
+            PerbaruiTampilanProgres();
+        };
+
+        btnLevel.Click += (sender, e) =>
+        {
+            using FormPilihLevel formLevel = new FormPilihLevel();
+            formLevel.ShowDialog(this);
+            PerbaruiTampilanProgres();
+        };
+
+        btnCaraMain.Click += (sender, e) =>
+        {
+            using FormCaraMain formCaraMain = new FormCaraMain();
+            formCaraMain.ShowDialog(this);
+        };
+
+        PerbaruiTampilanProgres();
+    }
+
+    private void PerbaruiTampilanProgres()
+    {
+        ProgresPemain progres = _penyimpanan.MuatProgres() ?? new ProgresPemain();
+        int levelTerbuka = Math.Clamp(progres.LevelTertinggiTerbuka, 1, 3);
+        int bintangTerbuka = levelTerbuka - 1;
+
+        _lblLevel.Text = $"Level {levelTerbuka} Terbuka";
+        _lblBintang.Text = new string('★', bintangTerbuka) + new string('☆', 3 - bintangTerbuka);
     }
 
     private Button BuatTombol(string teks, int posisiX, Color warna)
