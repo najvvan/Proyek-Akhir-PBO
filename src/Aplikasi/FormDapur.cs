@@ -24,6 +24,8 @@ public class FormDapur : Form
 
         Pesanan pesananPertama = daftarPesanan[0];
 
+        JenisHidangan jenisDitampilkan = pesananPertama.Jenis;
+
         DapurManager pengelola = new DapurManager(new PenyimpananMemori());
 
         // Level 1
@@ -201,11 +203,18 @@ public class FormDapur : Form
 
         Label lblPembagian = new Label
         {
-            Text= "Bagi pizza:",
+            Text = jenisDitampilkan switch
+            {
+                JenisHidangan.Pizza => "Bagi pizza:",
+                JenisHidangan.Cokelat => "Bagi cokelat:",
+                JenisHidangan.KueBolu => "Bagi bolu:",
+                _ => "Bagi makanan:"
+            },
             Font = new Font("Segoe UI", 13, FontStyle.Bold),
             ForeColor = Color.FromArgb(30, 65, 115),
-            Location = new Point(25, 105),
-            Size = new Size(165, 35),
+            Location = new Point(25, 95),
+            Size = new Size(200, 35),
+            AutoSize = false,
             TextAlign = ContentAlignment.MiddleLeft
         };
 
@@ -242,25 +251,55 @@ public class FormDapur : Form
 
         pbMakanan.MouseClick += (sender, e) =>
         {
-            float tengahX = pbMakanan.Width / 2f;
-            float tengahY = pbMakanan.Height / 2f;
+            int jumlahBagian = bagianTerpilih.Length;
+            int indeks;
 
-            float dx = e.X - tengahX;
-            float dy = e.Y - tengahY;
-
-            float radius = 78f;
-
-            // Klik di luar lingkaran tidak dihitung
-            if (dx * dx + dy * dy > radius * radius)
+            if (jenisDitampilkan == JenisHidangan.Pizza)
             {
-                return;
+                float tengahX = pbMakanan.Width / 2f;
+                float tengahY = pbMakanan.Height / 2f;
+
+                float dx = e.X - tengahX;
+                float dy = e.Y - tengahY;
+
+                float radius = 78f;
+
+                if (dx * dx + dy * dy > radius * radius)
+                {
+                    return;
+                }
+
+                double sudut = Math.Atan2(dy, dx) * 180 / Math.PI;
+                sudut = (sudut + 450) % 360;
+
+                indeks = (int)(sudut / (360.0 / jumlahBagian));
+            }
+            else
+            {
+                Rectangle areaMakanan = jenisDitampilkan == JenisHidangan.Cokelat ? new Rectangle(19, 68, 160, 64) : new Rectangle(28, 28, 144, 144);
+
+                if (!areaMakanan.Contains(e.Location))
+                {
+                    return;
+                }
+
+                float tengahX = areaMakanan.Left + areaMakanan.Width / 2f;
+                float tengahY = areaMakanan.Top + areaMakanan.Height / 2f;
+
+                bool kanan = e.X >= tengahX;
+                bool bawah = e.Y >= tengahY;
+
+                if (jumlahBagian == 2)
+                {
+                    indeks = kanan ? 1 : 0;
+                }
+                else
+                {
+                    indeks = (bawah ? 2 : 0) + (kanan ? 1 : 0);
+                }
             }
 
-            int jumlahBagian = bagianTerpilih.Length;
-            double sudut = Math.Atan2(dy, dx) * 180 / Math.PI;
-            sudut = (sudut + 450) % 360;
-
-            int indeks = (int)(sudut / (360.0 / jumlahBagian));
+            // Memilih atau membatalkan potongan
             bagianTerpilih[indeks] = !bagianTerpilih[indeks];
 
             int jumlahTerpilih = 0;
@@ -284,34 +323,72 @@ public class FormDapur : Form
 
             int jumlahBagian = bagianTerpilih.Length;
 
-            Rectangle areaPizza = new Rectangle(22, 22, 156, 156);
-
-            float tengahX = areaPizza.Left + areaPizza.Width / 2f;
-            float tengahY = areaPizza.Top + areaPizza.Height / 2f;
-            float radius = areaPizza.Width / 2f;
-
-            float sudutPerBagian = 360f / jumlahBagian;
-
             using SolidBrush warnaPilihan = new SolidBrush(Color.FromArgb(90, 50, 140, 240));
             using Pen garisPotongan = new Pen(Color.FromArgb(110, 65, 40), 2);
 
-            // Mewarnai potongan yang dipilih
-            for (int i = 0; i < jumlahBagian; i++)
+            if (jenisDitampilkan == JenisHidangan.Pizza)
             {
-                if (bagianTerpilih[i])
+                Rectangle areaPizza = new Rectangle(22, 22, 156, 156);
+
+                float tengahX = areaPizza.Left + areaPizza.Width / 2f;
+                float tengahY = areaPizza.Top + areaPizza.Height / 2f;
+                float radius = areaPizza.Width / 2f;
+
+                float sudutPerBagian = 360f / jumlahBagian;
+
+                for (int i = 0; i < jumlahBagian; i++)
                 {
-                    e.Graphics.FillPie(warnaPilihan, areaPizza, -90 + i * sudutPerBagian, sudutPerBagian);
+                    if (bagianTerpilih[i])
+                    {
+                        e.Graphics.FillPie(warnaPilihan, areaPizza, -90 + i * sudutPerBagian, sudutPerBagian);
+                    }
+                }
+
+                for (int i = 0; i < jumlahBagian; i++)
+                {
+                    double sudut = (-90 + i * sudutPerBagian) * Math.PI / 180;
+
+                    float ujungX = tengahX + (radius - 5) * (float)Math.Cos(sudut);
+                    float ujungY = tengahY + (radius - 5) * (float)Math.Sin(sudut);
+
+                    e.Graphics.DrawLine(garisPotongan, tengahX, tengahY, ujungX, ujungY);
                 }
             }
-
-            // Menggambar garis pembagian
-            for (int i = 0; i < jumlahBagian; i++)
+            else
             {
-                double sudut = (-90 + i * sudutPerBagian) * Math.PI / 180;
-                float ujungX = tengahX + (radius - 5) * (float)Math.Cos(sudut);
-                float ujungY = tengahY + (radius - 5) * (float)Math.Sin(sudut);
+                Rectangle areaMakanan = jenisDitampilkan == JenisHidangan.Cokelat ? new Rectangle(19, 68, 160, 64) : new Rectangle(28, 28, 144, 144);
 
-                e.Graphics.DrawLine(garisPotongan, tengahX, tengahY, ujungX, ujungY);
+                int kolom = 2;
+                int baris = jumlahBagian == 2 ? 1 : 2;
+
+                float lebar = areaMakanan.Width / (float)kolom;
+                float tinggi = areaMakanan.Height / (float)baris;
+
+                for (int i = 0; i < jumlahBagian; i++)
+                {
+                    int posisiKolom = i % kolom;
+                    int posisiBaris = i / kolom;
+
+                    RectangleF potongan = new RectangleF(areaMakanan.Left + posisiKolom * lebar, areaMakanan.Top + posisiBaris * tinggi, lebar, tinggi);
+
+                    if (bagianTerpilih[i])
+                    {
+                        e.Graphics.FillRectangle(warnaPilihan, potongan);
+                    }
+
+                    // Garis pembagi vertikal di tengah
+                    float tengahX = areaMakanan.Left + areaMakanan.Width / 2f;
+
+                    e.Graphics.DrawLine(garisPotongan, tengahX, areaMakanan.Top + 3, tengahX, areaMakanan.Bottom - 3);
+
+                    // Garis horizontal hanya untuk 4 bagian
+                    if (jumlahBagian == 4)
+                    {
+                        float tengahY = areaMakanan.Top + areaMakanan.Height / 2f;
+
+                        e.Graphics.DrawLine( garisPotongan, areaMakanan.Left + 3, tengahY, areaMakanan.Right - 3, tengahY);
+                    }
+                }
             }
         };
 
