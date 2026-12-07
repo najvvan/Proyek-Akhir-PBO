@@ -12,7 +12,7 @@ TULIS_DI_SINI
 - Bagian yang dipakai: Kerangka kelas pada `Pesanan.cs` dan `BankPesanan.cs`, struktur konfigurasi proyek `Logika.csproj`, pembersihan `DapurException.cs`, serta urutan perintah Git untuk commit bertahap dan pembuatan PR ke `main`.
 - Apa yang diubah dari hasil AI: membagi perubahan ke beberapa _commit_ terpisah di _branch_ `sayy` sesuai alur kerja tim, serta memverifikasi langsung hasil build dan status PR di GitHub.
 
-## Zainab Ammar Zahra (akun GitHub: znbzahra)
+## Anggota 3 (akun GitHub: znbzahra)
 
 | No. | Prompt | Bagian yang Dipakai | Apa yang Diubah dari Hasil AI |
 |---|---|---|---|
@@ -22,3 +22,4 @@ TULIS_DI_SINI
 | 4 | Bagaimana menerapkan event handling pada tombol navigasi Windows Forms agar setiap tombol dapat merespons interaksi pengguna dan diuji sebelum halaman tujuan selesai dikembangkan? | Penggunaan event `Click`, lambda expression, dan `MessageBox.Show()` untuk menguji respons tombol pada `FormUtama.cs`. | Menerapkan event pada tombol Mulai, Level, dan Cara Main dengan pesan berbeda sesuai fungsi masing-masing sebagai pengujian sementara sebelum integrasi navigasi antarmuka. |
 | 5 | Bagaimana menampilkan informasi level yang tersedia dan indikator pencapaian berbentuk bintang pada Windows Forms dengan penempatan yang konsisten terhadap komponen menu utama? | Penggunaan komponen `Label` untuk menampilkan status level dan simbol bintang, beserta pengaturan `Font`, `ForeColor`, `Size`, dan `Location`. | Menambahkan informasi Level 1 Terbuka dan lima bintang kosong pada bagian bawah `FormUtama.cs` sebagai tampilan awal sebelum dihubungkan dengan sistem penyimpanan progres. |
 | 6 | Bagaimana mengembangkan halaman pilihan level di Windows Forms dengan navigasi antarform yang sederhana dan tetap konsisten dengan tampilan menu utama? | Penggunaan class `Form`, komponen `Label` dan `Button`, event `Click`, serta `ShowDialog()` untuk membuka halaman pilihan level. | Membuat `FormPilihLevel.cs` dengan ukuran dan warna yang konsisten dengan menu utama, serta menghubungkan tombol Level dan Kembali agar perpindahan halaman dapat dilakukan. |
+| 7 | Bagaimana menyusun beberapa pilihan level pada Windows Forms dengan tampilan yang konsisten, serta membedakan level yang dapat diakses dan yang masih terkunci? | Penggunaan `Panel`, `Label`, dan `Button` melalui method `BuatKartuLevel()` untuk membentuk kartu level yang dapat digunakan berulang dengan parameter berbeda. | Menerapkan tiga kartu untuk Level 1–3 dengan nama materi, posisi horizontal, dan tampilan tombol sesuai status level. Level 1 dibuat aktif, sedangkan Level 2 dan 3 ditampilkan terkunci sebagai kondisi awal sebelum integrasi data progres. |
