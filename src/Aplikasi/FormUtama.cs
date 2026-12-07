@@ -82,7 +82,7 @@ public class FormUtama : Form
 
         Label lblBintang = new Label
         {
-            Text = "☆☆☆☆☆",
+            Text = "☆☆☆",
             Font = new Font("Segoe UI", 27),
             ForeColor = Color.FromArgb(220, 160, 30),
             TextAlign = ContentAlignment.MiddleCenter,

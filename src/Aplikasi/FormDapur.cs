@@ -420,6 +420,8 @@ public class FormDapur : Form
 
         int nomorPesanan = 1;
 
+        int jumlahBerhasil = 0;
+
         void TampilkanPesananAktif()
         {
             // Mengambil pesanan yang sedang berjalan
@@ -428,13 +430,15 @@ public class FormDapur : Form
             if (pesanan == null)
             {
                 lblUmpanBalik.Text = "Selamat! Semua pesanan Level 1 selesai.";
-                lblUmpanBalik.BackColor = Color.FromArgb(220, 245, 225);
-                lblUmpanBalik.ForeColor = Color.FromArgb(35, 115, 60);
 
                 btnSajikan.Text = "Selesai";
                 btnSajikan.Enabled = false;
                 pbMakanan.Enabled = false;
                 cmbPembagian.Enabled = false;
+
+                using FormHasil formHasil = new FormHasil(1, jumlahBerhasil, daftarPesanan.Count);
+                formHasil.ShowDialog(this);
+                Close();
 
                 return;
             }
@@ -550,6 +554,8 @@ public class FormDapur : Form
 
             if (hasil.ApakahBenar)
             {
+                jumlahBerhasil++;
+
                 lblUmpanBalik.BackColor = Color.FromArgb(220, 245, 225);
                 lblUmpanBalik.ForeColor = Color.FromArgb(35, 115, 60);
 
