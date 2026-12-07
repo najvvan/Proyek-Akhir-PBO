@@ -1,6 +1,8 @@
 using System;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
+using DapurPecahan.Logika;
 
 namespace Aplikasi;
 
@@ -15,6 +17,12 @@ public class FormDapur : Form
         MaximizeBox = false;
         BackColor = Color.FromArgb(250, 252, 255);
         Font = new Font("Segoe UI", 14);
+
+        BankPesanan bankPesanan = new BankPesanan();
+
+        var daftarPesanan = bankPesanan.AmbilBerdasarkanLevel(1);
+
+        Pesanan pesananPertama = daftarPesanan[0];
 
         Label lblJudul = new Label
         {
@@ -32,8 +40,8 @@ public class FormDapur : Form
             Text = "Level 1 | Pesanan 1",
             Font = new Font("Segoe UI", 14),
             ForeColor = Color.FromArgb(100, 120, 150),
-            Location = new Point(820, 100),
-            Size = new Size(320, 40),
+            Location = new Point(820, 112),
+            Size = new Size(320, 38),
             TextAlign = ContentAlignment.MiddleRight
         };
 
@@ -50,25 +58,76 @@ public class FormDapur : Form
             Text = "Pesanan Pelanggan",
             Font = new Font("Segoe UI", 17, FontStyle.Bold),
             ForeColor = Color.FromArgb(30, 65, 115),
-            Location = new Point(10, 20),
+            Location = new Point(10, 15),
             Size = new Size(298, 55),
             TextAlign = ContentAlignment.MiddleCenter,
             AutoSize = false
         };
 
+        // Bubble chat untuk pesanan pelanggan
+        Panel pnlBubble = new Panel
+        {
+            Location = new Point(25, 78),
+            Size = new Size(270, 92),
+            BackColor = Color.Transparent
+        };
+
+        pnlBubble.Paint += (sender, e) =>
+        {
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+
+            using Pen garis = new Pen(Color.Gray, 1);
+            using SolidBrush putih = new SolidBrush(Color.White);
+
+            Point[] titikBubble =
+            {
+                new Point(0, 0),
+                new Point(269, 0),
+                new Point(269, 69),
+                new Point(150, 69),
+                new Point(135, 89),
+                new Point(120, 69),
+                new Point(0, 69)
+            };
+
+            e.Graphics.FillPolygon(putih, titikBubble);
+            e.Graphics.DrawPolygon(garis, titikBubble);
+        };
+
         Label lblIsiPesanan = new Label
         {
-            Text = "Pesanan akan ditampilkan di sini.",
+            Text = pesananPertama.Petunjuk,
             Font = new Font("Segoe UI", 13),
-            ForeColor = Color.FromArgb(75, 100, 135),
-            Location = new Point(20, 115),
-            Size = new Size(278, 110),
+            ForeColor = Color.FromArgb(30, 65, 115),
+            BackColor = Color.Transparent,
             TextAlign = ContentAlignment.MiddleCenter,
+            Location = new Point(10, 8),
+            Size = new Size(250, 55),
             AutoSize = false
         };
 
+        // Gambar karakter pelanggan
+        string jalurPelanggan = Path.Combine(AppContext.BaseDirectory, "Assets", "pelanggan.png");
+
+        PictureBox pbPelanggan = new PictureBox
+        {
+            Location = new Point(90, 175),
+            Size = new Size(140, 115),
+            SizeMode = PictureBoxSizeMode.Zoom,
+            BackColor = Color.Transparent
+        };
+
+        if (File.Exists(jalurPelanggan))
+        {
+            using Image sumber = Image.FromFile(jalurPelanggan);
+            pbPelanggan.Image = new Bitmap(sumber);
+        }
+
+        pnlBubble.Controls.Add(lblIsiPesanan);
+
         pnlPesanan.Controls.Add(lblPesanan);
-        pnlPesanan.Controls.Add(lblIsiPesanan);
+        pnlPesanan.Controls.Add(pbPelanggan);
+        pnlPesanan.Controls.Add(pnlBubble);
 
         Panel pnlMakanan = new Panel
         {
