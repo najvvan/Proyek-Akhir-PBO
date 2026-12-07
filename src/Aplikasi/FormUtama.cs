@@ -1,49 +1,44 @@
-using Aplikasi.Services;
-using Logika.Contoh;
+using System;
+using System.Drawing;
+using System.Windows.Forms;
 
 namespace Aplikasi;
 
-/// <summary>
-/// CONTOH SAJA. Memperlihatkan pola: form disusun lewat kode (tanpa designer), tidak berisi logika
-/// (semuanya di proyek Logika), dan menerima penyimpanan lewat konstruktor kelas logika. Ganti isinya
-/// dengan tampilan aplikasi kelompok Anda; hapus bagian yang memakai Logika.Contoh bersama folder itu.
-/// </summary>
 public class FormUtama : Form
 {
-    private readonly Penghitung _penghitung;
-    private readonly Label _label;
-
     public FormUtama()
     {
-        _penghitung = new Penghitung(new PenyimpananBerkas("ProyekAkhirContoh"));
-
-        Text = "Kerangka Proyek Akhir (contoh)";
-        ClientSize = new Size(480, 240);
+        Text = "Dapur Pecahan";
+        ClientSize = new Size(1200, 680);
         StartPosition = FormStartPosition.CenterScreen;
+        FormBorderStyle = FormBorderStyle.FixedSingle;
+        MaximizeBox = false;
+        BackColor = Color.FromArgb(250, 252, 255);
+        Font = new Font("Segoe UI", 14);
 
-        _label = new Label
+        Label lblJudul = new Label
         {
-            AutoSize = true,
-            Font = new Font("Segoe UI", 18),
-            Location = new Point(30, 40),
-        };
-        var tombol = new Button
-        {
-            Text = "Tambah",
-            Font = new Font("Segoe UI", 14),
-            Size = new Size(160, 52),
-            Location = new Point(30, 130),
-        };
-        tombol.Click += (_, _) =>
-        {
-            _penghitung.Tambah();
-            Perbarui();
+            Text = "Dapur Pecahan",
+            Font = new Font("Segoe UI", 34, FontStyle.Bold),
+            ForeColor = Color.FromArgb(30, 65, 115),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Size = new Size(800,80),
+            Location = new Point(200, 130),
+            AutoSize = false;
         };
 
-        Controls.Add(_label);
-        Controls.Add(tombol);
-        Perbarui();
+        Label lblSubjudul = new Label
+        {
+            Text = "Belajar Pecahan Sambil Memasak!",
+            Font = new Font("Segoe UI", 17),
+            ForeColor = Color.FromArgb(105, 125, 150),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Size = new Size(800, 45),
+            Location = new Point(200, 215),
+            AutoSize = false
+        };
+
+        Controls.Add(lblJudul);
+        Controls.Add(lblSubjudul);
     }
-
-    private void Perbarui() => _label.Text = $"Nilai tersimpan: {_penghitung.Nilai}";
 }
