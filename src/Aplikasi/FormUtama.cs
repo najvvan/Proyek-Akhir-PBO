@@ -66,6 +66,31 @@ public class FormUtama : Form
         {
             MessageBox.Show("Halaman petunjuk akan dibuat berikutnya.", "Cara Main", MessageBoxButtons.OK, MessageBoxIcon.Information);
         };
+
+        Label  lblLevel = new Label
+        {
+            Text = "Level 1 Terbuka",
+            Font = new Font("Segoe UI", 15, FontStyle.Bold),
+            ForeColor = Color.FromArgb(30, 65, 115),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Size = new Size(250, 50),
+            Location = new Point(320, 520),
+            AutoSize = false
+        };
+
+        Label lblBintang = new Label
+        {
+            Text = "☆☆☆☆☆",
+            Font = new Font("Segoe UI", 27),
+            ForeColor = Color.FromArgb(220, 160, 30),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Size = new Size(280, 55),
+            Location = new Point(590, 515),
+            AutoSize = false
+        };
+
+        Controls.Add(lblLevel);
+        Controls.Add(lblBintang);
     }
 
     private Button BuatTombol(string teks, int posisiX, Color warna)
