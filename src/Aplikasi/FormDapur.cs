@@ -24,6 +24,17 @@ public class FormDapur : Form
 
         Pesanan pesananPertama = daftarPesanan[0];
 
+        DapurManager pengelola = new DapurManager(new PenyimpananMemori());
+
+        // Level 1
+        pengelola.MuatDaftarPesanan(daftarPesanan);
+        pengelola.MulaiRonde(1);
+
+        FormClosed += (sender, e) =>
+        {
+            pengelola.Dispose();
+        };
+
         string namaGambar = pesananPertama.Jenis switch
         {
             JenisHidangan.Pizza => "pizza_utuh.png",
@@ -304,11 +315,67 @@ public class FormDapur : Form
             Location = new Point(920, 585),
             Size = new Size(230, 55),
             FlatStyle = FlatStyle.Flat,
-            Enabled = false,
+            Enabled = true,
             UseVisualStyleBackColor = false
         };
 
         btnSajikan.FlatAppearance.BorderSize = 0;
+
+        btnSajikan.Click += (sender, e) =>
+        {
+            int jumlahTerpilih = 0;
+
+            foreach (bool dipilih in bagianTerpilih)
+            {
+                if (dipilih)
+                {
+                    jumlahTerpilih++;
+                }
+            }
+
+            if (jumlahTerpilih == 0)
+            {
+                lblUmpanBalik.Text = "Pilih potongan pizza terlebih dahulu.";
+                return;
+            }
+
+            // Menyamakan pilihan gambar dengan Logika
+            pengelola.ResetPilihanDiMeja();
+
+            for (int i = 0; i < bagianTerpilih.Length; i++)
+            {
+                if (bagianTerpilih[i])
+                {
+                    pengelola.PilihPotonganDiMeja(i);
+                }
+            }
+
+            HasilEvaluasi hasil = pengelola.SajikanPesanan();
+
+            lblUmpanBalik.Text = hasil.Penjelasan;
+
+            if (hasil.ApakahBenar)
+            {
+                lblUmpanBalik.BackColor = Color.FromArgb(220, 245, 225);
+                lblUmpanBalik.ForeColor = Color.FromArgb(35, 115, 60);
+
+                // Soal berikutnya dibuat di step selanjutnya
+                btnSajikan.Enabled = false;
+                pbMakanan.Enabled = false;
+            }
+            else
+            {
+                lblUmpanBalik.BackColor = Color.FromArgb(255, 235, 230);
+                lblUmpanBalik.ForeColor = Color.FromArgb(170, 65, 45);
+
+                // Hentikan jika nyawa habis
+                if (pengelola.Nyawa == 0)
+                {
+                    btnSajikan.Enabled = false;
+                    pbMakanan.Enabled = false;
+                }
+            }
+        };
 
         Controls.Add(lblJudul);
         Controls.Add(lblStatus);
