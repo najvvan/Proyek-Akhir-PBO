@@ -59,7 +59,8 @@ public class FormUtama : Form
 
         btnLevel.Click += (sender, e) =>
         {
-            MessageBox.Show("Halaman pilihan level akan dibuat berikutnya.", "Level", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using FormPilihLevel formLevel = new FormPilihLevel();
+            formLevel.ShowDialog(this);
         };
 
         btnCaraMain.Click += (sender, e) =>
