@@ -10,6 +10,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Logika\Logika.csproj" />
+    <Content Include="Assets\**\*.png"
+            CopyToOutputDirectory="PreserveNewest"
+            CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
