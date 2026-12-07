@@ -62,16 +62,16 @@ public class FormDapur : Form
             Text = "Pesanan Pelanggan",
             Font = new Font("Segoe UI", 17, FontStyle.Bold),
             ForeColor = Color.FromArgb(30, 65, 115),
-            Location = new Point(10, 15),
-            Size = new Size(298, 55),
+            Location = new Point(10, 10),
+            Size = new Size(298, 42),
             TextAlign = ContentAlignment.MiddleCenter,
             AutoSize = false
         };
 
         Panel pnlBubble = new Panel
         {
-            Location = new Point(25, 78),
-            Size = new Size(270, 92),
+            Location = new Point(18, 58),
+            Size = new Size(284, 118),
             BackColor = Color.Transparent
         };
 
@@ -85,12 +85,12 @@ public class FormDapur : Form
             Point[] titikBubble =
             {
                 new Point(0, 0),
-                new Point(269, 0),
-                new Point(269, 69),
-                new Point(150, 69),
-                new Point(135, 89),
-                new Point(120, 69),
-                new Point(0, 69)
+                new Point(283, 0),
+                new Point(283, 95),
+                new Point(157, 95),
+                new Point(142, 114),
+                new Point(127, 95),
+                new Point(0, 95)
             };
 
             e.Graphics.FillPolygon(putih, titikBubble);
@@ -100,12 +100,12 @@ public class FormDapur : Form
         Label lblIsiPesanan = new Label
         {
             Text = "",
-            Font = new Font("Segoe UI", 13),
+            Font = new Font("Segoe UI", 12, FontStyle.Bold),
             ForeColor = Color.FromArgb(30, 65, 115),
             BackColor = Color.Transparent,
             TextAlign = ContentAlignment.MiddleCenter,
-            Location = new Point(10, 8),
-            Size = new Size(250, 55),
+            Location = new Point(10, 6),
+            Size = new Size(264, 83),
             AutoSize = false
         };
 
@@ -113,8 +113,8 @@ public class FormDapur : Form
 
         PictureBox pbPelanggan = new PictureBox
         {
-            Location = new Point(90, 175),
-            Size = new Size(140, 115),
+            Location = new Point(95, 182),
+            Size = new Size(130, 115),
             SizeMode = PictureBoxSizeMode.Zoom,
             BackColor = Color.Transparent
         };
@@ -442,7 +442,12 @@ public class FormDapur : Form
 
             jenisDitampilkan = pesanan.Jenis;
 
-            lblIsiPesanan.Text = pesanan.Petunjuk;
+            string teksPecahan = pesanan.TargetPecahan.ToString();
+            lblIsiPesanan.Text = string.IsNullOrWhiteSpace(pesanan.Petunjuk)
+                ? $"Sajikan {teksPecahan} bagian"
+                : pesanan.Petunjuk.Contains(teksPecahan)
+                    ? pesanan.Petunjuk
+                    : $"{pesanan.Petunjuk}\nTarget: {teksPecahan}";
             lblStatus.Text = $"Level {level} | Pesanan {nomorPesanan}";
 
             lblPembagian.Text = jenisDitampilkan switch
