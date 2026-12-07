@@ -24,6 +24,14 @@ public class FormDapur : Form
 
         Pesanan pesananPertama = daftarPesanan[0];
 
+        string namaGambar = pesananPertama.Jenis switch
+        {
+            JenisHidangan.Pizza => "pizza_utuh.png",
+            JenisHidangan.Cokelat => "cokelat_utuh.png",
+            JenisHidangan.KueBolu => "bolu_utuh.png",
+            _ => throw new NotSupportedException("Jenis makanan belum tersedia.")
+        };
+
         Label lblJudul = new Label
         {
             Text = "Meja Dapur",
@@ -158,8 +166,30 @@ public class FormDapur : Form
             AutoSize = false
         };
 
+        // Menentukan lokasi gambar makanan
+        string jalurGambar = Path.Combine(AppContext.BaseDirectory, "Assets", namaGambar);
+
+        // Membuat tempat untuk gambar makanan
+        PictureBox pbMakanan = new PictureBox
+        {
+            Location = new Point(225, 75),
+            Size = new Size(300, 220),
+            SizeMode = PictureBoxSizeMode.Zoom,
+            BackColor = Color.Transparent
+        };
+
+        if (File.Exists(jalurGambar))
+        {
+            using Image sumber = Image.FromFile(jalurGambar);
+            pbMakanan.Image = new Bitmap(sumber);
+        }
+        else
+        {
+            MessageBox.Show($"Gambar tidak ditemukan: {namaGambar}", "Dapur Pecahan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
         pnlMakanan.Controls.Add(lblAreaMakanan);
-        pnlMakanan.Controls.Add(lblPlaceholder);
+        pnlMakanan.Controls.Add(pbMakanan);
 
         Label lblUmpanBalik = new Label
         {
