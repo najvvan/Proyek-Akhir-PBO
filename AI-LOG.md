@@ -6,12 +6,15 @@ Satu bagian per anggota. Catat setiap penggunaan AI, termasuk untuk memikirkan i
 
 TULIS_DI_SINI
 
+## Anggota 2 (akun GitHub: sayyydh)
+
+- Prompt (ringkas): Meminta bantuan menyusun struktur modul `Logika` (`Logika.csproj`, `Pesanan.cs`, `DapurManager.cs`, `BankPesanan.cs`), memperbaiki `DapurException.cs`, serta menuntun alur pull request ke branch `sayy`.
+- Bagian yang dipakai: Kerangka kelas pada `Pesanan.cs` dan `BankPesanan.cs`, struktur konfigurasi proyek `Logika.csproj`, pembersihan `DapurException.cs`, serta urutan perintah Git untuk commit bertahap dan pembuatan PR ke `main`.
+- Apa yang diubah dari hasil AI: membagi perubahan ke beberapa _commit_ terpisah di _branch_ `sayy` sesuai alur kerja tim, serta memverifikasi langsung hasil build dan status PR di GitHub.
+
 ## Zainab Ammar Zahra (akun GitHub: znbzahra)
 
 | No. | Prompt | Bagian yang Dipakai | Apa yang Diubah dari Hasil AI |
 |---|---|---|---|
 | 1 | Bagaimana mengatur tampilan dasar Windows Forms agar memiliki ukuran yang sesuai dengan resolusi layar, posisi yang proporsional, dan desain yang konsisten untuk pengembangan UI selanjutnya? | Konfigurasi dasar `FormUtama.cs`, meliputi pengaturan ukuran jendela, posisi, warna latar, dan font menggunakan properti Windows Forms. | Menerapkan konfigurasi pada `FormUtama.cs` dengan ukuran 1200 × 680 px, posisi jendela di tengah layar, serta warna latar putih kebiruan sesuai rancangan tampilan aplikasi. |
 | 2 | Bagaimana mengatur judul dan subjudul pada Windows Forms agar memiliki hierarki visual yang jelas, posisi yang seimbang, serta mudah dibaca pada ukuran jendela yang digunakan? | Penggunaan komponen `Label` dengan properti `Font`, `ForeColor`, `TextAlign`, `Size`, dan `Location` untuk mengatur tampilan teks pada `FormUtama.cs`. | Menerapkan pengaturan label pada judul dan subjudul Dapur Pecahan dengan ukuran font berbeda serta posisi yang disesuaikan terhadap lebar form. |
-
-
-## Anggota 3
