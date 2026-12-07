@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Net.Sockets;
 using System.Windows.Forms;
 
 namespace Aplikasi;
@@ -50,6 +51,21 @@ public class FormUtama : Form
         Controls.Add(btnMulai);
         Controls.Add(btnLevel);
         Controls.Add(btnCaraMain);
+
+        btnMulai.Click += (sender, e) =>
+        {
+            MessageBox.Show("Halaman permainan akan dibuat berikutnya.", "Mulai", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        };
+
+        btnLevel.Click += (sender, e) =>
+        {
+            MessageBox.Show("Halaman pilihan level akan dibuat berikutnya.", "Level", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        };
+
+        btnCaraMain.Click += (sender, e) =>
+        {
+            MessageBox.Show("Halaman petunjuk akan dibuat berikutnya.", "Cara Main", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        };
     }
 
     private Button BuatTombol(string teks, int posisiX, Color warna)
