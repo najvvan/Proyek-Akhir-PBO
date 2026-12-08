@@ -12,6 +12,7 @@ namespace DapurPecahan.Logika
         private readonly int _nyawaAwal;
         private int _indeksPesananAktif;
         private bool _disposed;
+        private bool _sedangMainLagi;
 
         public int Skor { get; private set; }
         public int LevelAktif { get; private set; }
@@ -55,7 +56,7 @@ namespace DapurPecahan.Logika
             _daftarPesanan.AddRange(daftarPesanan);
         }
 
-        public void MulaiRonde(int level)
+        public void MulaiRonde(int level, bool mainLagi = false)
         {
             PastikanBelumDisposed();
 
@@ -76,9 +77,13 @@ namespace DapurPecahan.Logika
             }
 
             LevelAktif = level;
+            _sedangMainLagi = mainLagi;
             Skor = 0;
             Nyawa = _nyawaAwal;
             _indeksPesananAktif = 0;
+
+            if (!mainLagi)
+                LewatiPesananYangSudahSelesai();
 
             SiapkanHidanganUntukPesananAktif();
             SkorBerubah?.Invoke(this, Skor);
@@ -130,10 +135,23 @@ namespace DapurPecahan.Logika
             {
                 int tambahanSkor = hasil.PoinDidapat > 0 ? hasil.PoinDidapat : 100;
                 Skor += tambahanSkor;
+                SimpanPesananBerhasil(_indeksPesananAktif + 1);
                 SkorBerubah?.Invoke(this, Skor);
                 PesananDievaluasi?.Invoke(this, hasil);
 
                 _indeksPesananAktif++;
+                if (!_sedangMainLagi)
+                    LewatiPesananYangSudahSelesai();
+
+                if (_indeksPesananAktif < _daftarPesanan.Count)
+                {
+                    SiapkanHidanganUntukPesananAktif();
+                }
+                else
+                {
+                    SelesaikanRonde();
+                }
+
                 if (_indeksPesananAktif < _daftarPesanan.Count)
                 {
                     SiapkanHidanganUntukPesananAktif();
@@ -161,6 +179,24 @@ namespace DapurPecahan.Logika
             return hasil;
         }
 
+        private void LewatiPesananYangSudahSelesai()
+        {
+            ProgresPemain progres = _penyimpanan.MuatProgres() ?? new ProgresPemain();
+
+            if (progres.PesananBerhasilPerLevel == null ||
+                !progres.PesananBerhasilPerLevel.TryGetValue(
+                    LevelAktif, out HashSet<int>? daftarBerhasil) ||
+                daftarBerhasil == null)
+            {
+                return;
+            }
+
+            while (_indeksPesananAktif < _daftarPesanan.Count && daftarBerhasil.Contains(_indeksPesananAktif + 1))
+            {
+                _indeksPesananAktif++;
+            }
+        }
+
         private void SiapkanHidanganUntukPesananAktif()
         {
             Pesanan? pesanan = PesananAktif;
@@ -181,6 +217,33 @@ namespace DapurPecahan.Logika
             // Pada Level 2, hidangan dibiarkan utuh (1 bagian) agar pemain memotong sendiri
         }
 
+        private void SimpanPesananBerhasil(int nomorPesanan)
+        {
+            ProgresPemain progres = _penyimpanan.MuatProgres() ?? new ProgresPemain();
+
+            if (!progres.PesananBerhasilPerLevel.TryGetValue(
+                LevelAktif, out HashSet<int>? daftarBerhasil))
+            {
+                daftarBerhasil = new HashSet<int>();
+
+                progres.PesananBerhasilPerLevel[LevelAktif] = daftarBerhasil;
+            }
+
+            daftarBerhasil.Add(nomorPesanan);
+
+            int totalBerhasil = 0;
+
+            foreach (HashSet<int> daftar in progres.PesananBerhasilPerLevel.Values)
+            {
+                totalBerhasil += daftar.Count;
+            }
+
+            progres.TotalSoalSelesai = totalBerhasil;
+            progres.SkorTertinggi = Math.Max(progres.SkorTertinggi, Skor);
+
+            _penyimpanan.SimpanProgres(progres);
+        }
+
         private void SelesaikanRonde()
         {
             ProgresPemain progres = _penyimpanan.MuatProgres() ?? new ProgresPemain();
@@ -188,10 +251,8 @@ namespace DapurPecahan.Logika
             if (Skor > progres.SkorTertinggi)
                 progres.SkorTertinggi = Skor;
 
-            progres.TotalSoalSelesai += _indeksPesananAktif;
-
-            if (Nyawa > 0 && LevelAktif < 3 && progres.LevelTertinggiTerbuka <= LevelAktif)
-                progres.LevelTertinggiTerbuka = LevelAktif + 1;
+            if (_indeksPesananAktif == _daftarPesanan.Count && Nyawa > 0 && LevelAktif < 3)
+                progres.LevelTertinggiTerbuka = Math.Max( progres.LevelTertinggiTerbuka, LevelAktif + 1);
 
             _penyimpanan.SimpanProgres(progres);
             RondeSelesai?.Invoke(this, progres);
