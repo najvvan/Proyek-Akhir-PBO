@@ -39,16 +39,15 @@ public class FormHasil : Form
             TextAlign = ContentAlignment.MiddleCenter
         };
 
-        int jumlahBintang = Math.Clamp(
-            jumlahBerhasil, 0, totalPesanan);
+        int jumlahBintang = TampilanBintang.Hitung(jumlahBerhasil);
 
         Label lblBintang = new Label
         {
-            Text = new string('★', jumlahBintang) + new string('☆', totalPesanan - jumlahBintang),
-            Font = new Font("Segoe UI Symbol", 48),
+            Text = TampilanBintang.BuatTeks(jumlahBintang),
+            Font = new Font("Segoe UI Symbol", 42),
             ForeColor = Color.FromArgb(230, 165, 35),
-            Location = new Point(250, 180),
-            Size = new Size(700, 95),
+            Location = new Point(250, 170),
+            Size = new Size(700, 110),
             TextAlign = ContentAlignment.MiddleCenter,
             AutoSize = false
         };
@@ -58,8 +57,8 @@ public class FormHasil : Form
             Text = $"{jumlahBerhasil} / {totalPesanan}",
             Font = new Font("Segoe UI", 32, FontStyle.Bold),
             ForeColor = Color.FromArgb(30, 65, 115),
-            Location = new Point(350, 290),
-            Size = new Size(500, 75),
+            Location = new Point(350, 280),
+            Size = new Size(500, 85),
             TextAlign = ContentAlignment.MiddleCenter
         };
 

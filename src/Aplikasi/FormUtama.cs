@@ -69,7 +69,7 @@ public class FormUtama : Form
 
         _lblBintang = new Label
         {
-            Text = "☆☆☆",
+            Text = TampilanBintang.BuatTeks(0),
             Font = new Font("Segoe UI", 27),
             ForeColor = Color.FromArgb(220, 160, 30),
             TextAlign = ContentAlignment.MiddleCenter,
@@ -117,10 +117,19 @@ public class FormUtama : Form
     {
         ProgresPemain progres = _penyimpanan.MuatProgres() ?? new ProgresPemain();
         int levelTerbuka = Math.Clamp(progres.LevelTertinggiTerbuka, 1, 3);
-        int bintangTerbuka = levelTerbuka - 1;
-
         _lblLevel.Text = $"Level {levelTerbuka} Terbuka";
-        _lblBintang.Text = new string('★', bintangTerbuka) + new string('☆', 3 - bintangTerbuka);
+
+        int jumlahBerhasil = 0;
+
+        if (progres.PesananBerhasilPerLevel != null &&
+            progres.PesananBerhasilPerLevel.TryGetValue(
+                levelTerbuka, out var daftarBerhasil))
+        {
+            jumlahBerhasil = daftarBerhasil.Count;
+        }
+
+        int jumlahBintang = TampilanBintang.Hitung(jumlahBerhasil);
+        _lblBintang.Text = TampilanBintang.BuatTeks(jumlahBintang);
     }
 
     private Button BuatTombol(string teks, int posisiX, Color warna)
