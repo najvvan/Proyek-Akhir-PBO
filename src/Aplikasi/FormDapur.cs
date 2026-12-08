@@ -416,8 +416,17 @@ public class FormDapur : Form
         btnSajikan.FlatAppearance.BorderSize = 0;
 
         bool menungguLanjut = false;
-        int nomorPesanan = 1;
+
+        ProgresPemain progresAwal = new PenyimpananJson().MuatProgres() ?? new ProgresPemain();
+
         int jumlahBerhasil = 0;
+
+        if (progresAwal.PesananBerhasilPerLevel != null &&
+            progresAwal.PesananBerhasilPerLevel.TryGetValue(
+                level, out var pesananSelesai))
+        {
+            jumlahBerhasil = pesananSelesai.Count;
+        }
 
         void TampilkanPesananAktif()
         {
@@ -448,7 +457,20 @@ public class FormDapur : Form
                 : pesanan.Petunjuk.Contains(teksPecahan)
                     ? pesanan.Petunjuk
                     : $"{pesanan.Petunjuk}\nTarget: {teksPecahan}";
-            lblStatus.Text = $"Level {level} | Pesanan {nomorPesanan}";
+
+            int nomorPesananAktif = 0;
+
+            foreach (Pesanan item in daftarPesanan)
+            {
+                nomorPesananAktif++;
+
+                if (ReferenceEquals(item, pesanan))
+                {
+                    break;
+                }
+            }
+
+            lblStatus.Text = $"Level {level} | Pesanan {nomorPesananAktif}";
 
             lblPembagian.Text = jenisDitampilkan switch
             {
@@ -518,7 +540,6 @@ public class FormDapur : Form
         {
             if (menungguLanjut)
             {
-                nomorPesanan++;
                 TampilkanPesananAktif();
                 return;
             }
@@ -560,7 +581,14 @@ public class FormDapur : Form
 
             if (hasil.ApakahBenar)
             {
-                jumlahBerhasil++;
+                ProgresPemain progresTerbaru = new PenyimpananJson().MuatProgres() ?? new ProgresPemain();
+
+                if (progresTerbaru.PesananBerhasilPerLevel != null &&
+                    progresTerbaru.PesananBerhasilPerLevel.TryGetValue(
+                        level, out var daftarBerhasil))
+                {
+                    jumlahBerhasil = Math.Min(daftarBerhasil.Count, daftarPesanan.Count);
+                }
 
                 lblUmpanBalik.BackColor = Color.FromArgb(220, 245, 225);
                 lblUmpanBalik.ForeColor = Color.FromArgb(35, 115, 60);
@@ -602,6 +630,28 @@ public class FormDapur : Form
         Controls.Add(btnKembali);
         Controls.Add(btnSajikan);
 
-        TampilkanPesananAktif();
+        Shown += (sender, e) =>
+        {
+            if (pengelola.PesananAktif == null)
+            {
+                DialogResult pilihan = MessageBox.Show($"Level {level} sudah selesai!\n\n" +
+                    "Semua pesanan sudah kamu selesaikan.\n" + "Mau main lagi dari awal?",
+                    "Level Selesai", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+
+                if (pilihan == DialogResult.Yes)
+                {
+                    pengelola.MulaiRonde(level, mainLagi: true);
+                    TampilkanPesananAktif();
+                }
+                else
+                {
+                    Close();
+                }
+
+                return;
+            }
+
+            TampilkanPesananAktif();
+        };
     }
 }
