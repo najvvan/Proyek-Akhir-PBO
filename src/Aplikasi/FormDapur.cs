@@ -49,6 +49,23 @@ public class FormDapur : Form
             TextAlign = ContentAlignment.MiddleRight
         };
 
+        Label lblNyawa = new Label
+        {
+            Text = "",
+            Font = new Font("Segoe UI Symbol", 20),
+            ForeColor = Color.FromArgb(230, 85, 100),
+            Location = new Point(940, 70),
+            Size = new Size(210, 45),
+            TextAlign = ContentAlignment.MiddleRight,
+            AutoSize = false
+        };
+
+        void PerbaruiNyawa()
+        {
+            int sisaNyawa = Math.Clamp(pengelola.Nyawa, 0, 3);
+            lblNyawa.Text = new string('♥', sisaNyawa) + new string('♡', 3 - sisaNyawa);
+        }
+
         Panel pnlPesanan = new Panel
         {
             Location = new Point(50, 155),
@@ -430,6 +447,7 @@ public class FormDapur : Form
 
         void TampilkanPesananAktif()
         {
+            PerbaruiNyawa();
             Pesanan? pesanan = pengelola.PesananAktif;
 
             if (pesanan == null)
@@ -577,6 +595,8 @@ public class FormDapur : Form
 
             HasilEvaluasi hasil = pengelola.SajikanPesanan();
 
+            PerbaruiNyawa();
+
             lblUmpanBalik.Text = hasil.Penjelasan;
 
             if (hasil.ApakahBenar)
@@ -618,12 +638,26 @@ public class FormDapur : Form
                     btnSajikan.Enabled = false;
                     pbMakanan.Enabled = false;
                     cmbPembagian.Enabled = false;
+
+                    lblUmpanBalik.Text = "Nyawa habis! Kamu bisa melanjutkan lagi nanti.";
+
+                    MessageBox.Show(
+                        "Nyawa kamu sudah habis.\n\n" +
+                        "Pesanan yang berhasil tetap tersimpan.\n" +
+                        "Kamu bisa melanjutkan permainan saat masuk lagi.",
+                        "Game Over",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information
+                    );
+
+                    Close();
                 }
             }
         };
 
         Controls.Add(lblJudul);
         Controls.Add(lblStatus);
+        Controls.Add(lblNyawa);
         Controls.Add(pnlPesanan);
         Controls.Add(pnlMakanan);
         Controls.Add(lblUmpanBalik);
