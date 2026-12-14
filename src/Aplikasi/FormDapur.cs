@@ -223,7 +223,7 @@ public class FormDapur : Form
             pbMakanan.Invalidate();
         }
 
-        for (int b = 2; b <= 6; b++)
+        for (int b = 2; b <= 12; b++)
         {
             cmbPembagian.Items.Add($"{b} bagian");
         }
@@ -524,7 +524,7 @@ public class FormDapur : Form
             int bagianAwal = pengelola.HidanganAktif!.JumlahBagian;
             sedangSinkronCombo = true;
 
-            if (bagianAwal >= 2 && bagianAwal <= 6)
+            if (bagianAwal >= 2 && bagianAwal <= 12)
             {
                 cmbPembagian.SelectedIndex = bagianAwal - 2;
                 bagianTerpilih = new bool[bagianAwal];
