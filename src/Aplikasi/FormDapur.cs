@@ -633,6 +633,18 @@ public class FormDapur : Form
                 lblUmpanBalik.BackColor = Color.FromArgb(255, 235, 230);
                 lblUmpanBalik.ForeColor = Color.FromArgb(170, 65, 45);
 
+                if (pengelola.Nyawa > 0)
+                {
+                    MessageBox.Show(
+                        $"Jawabanmu belum tepat.\n\n" +
+                        $"Nyawa berkurang 1.\n" +
+                        $"Sisa nyawa: {pengelola.Nyawa}\n\n" +
+                        "Tekan OK untuk mencoba lagi.",
+                        "Nyawa Berkurang!",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
+
                 if (pengelola.Nyawa == 0)
                 {
                     btnSajikan.Enabled = false;
