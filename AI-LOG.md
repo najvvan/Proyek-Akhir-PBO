@@ -8,9 +8,25 @@ TULIS_DI_SINI
 
 ## Anggota 2 (akun GitHub: sayyydh)
 
-- Prompt (ringkas): Meminta bantuan menyusun struktur modul `Logika` (`Logika.csproj`, `Pesanan.cs`, `DapurManager.cs`, `BankPesanan.cs`), memperbaiki `DapurException.cs`, serta menuntun alur pull request ke branch `sayy`.
-- Bagian yang dipakai: Kerangka kelas pada `Pesanan.cs` dan `BankPesanan.cs`, struktur konfigurasi proyek `Logika.csproj`, pembersihan `DapurException.cs`, serta urutan perintah Git untuk commit bertahap dan pembuatan PR ke `main`.
-- Apa yang diubah dari hasil AI: membagi perubahan ke beberapa _commit_ terpisah di _branch_ `sayy` sesuai alur kerja tim, serta memverifikasi langsung hasil build dan status PR di GitHub.
+| No. | Prompt | Bagian yang Dipakai | Apa yang Diubah dari Hasil AI |
+| --- | --- | --- | --- |
+| 1 | Atur alur git kelompok biar tiap orang kerja di branch sendiri trs gak nabrak pas merge ke main | Alur dasar branch terpisah (`checkout`, `pull`, `merge`, `push`) | Disesuaikan ke branch `sayy` sama dibikin commit cicilan sebelum buka PR ke `main` |
+| 2 | Bikin struktur awal folder logika (`src/Logika`) di .NET biar kepisah sama bagian UI | Susunan folder `src/Logika`, isi `Logika.csproj`, sama namespace `DapurPecahan.Logika` | Disesuaikan nama proyek, target framework, sama letak file biar nyambung ke solution tim |
+| 3 | Bikin class `Pecahan` buat nyimpen pembilang penyebut sama ngecek pecahan senilai | Kerangka properti, konstruktor, sama logika cek pecahan senilai | Ditambah cek penyebut gak boleh 0, dirapiin logika samanya, sama diatur format tampilannya |
+| 4 | Susun class makanan (`Makanan`, `Pizza`, `Cokelat`, `KueBolu`) di modul logika biar rapi | Kerangka class makanan di namespace `DapurPecahan.Logika` | Disesuaikan properti sama relasinya ke kebutuhan logika, bagian yang belum kepake dihapus |
+| 5 | Rancang class `Pesanan` dan `HasilEvaluasi` buat nyimpen soal, level, petunjuk, sama hasil cek jawaban | Properti `Pesanan`, method `Evaluasi(Pecahan)`, sama class `HasilEvaluasi` | Ditambah batas level 1–3, cek null, sama dirapiin kalimat hasil benar/salahnya |
+| 6 | Bikin `DapurException` turunan `Exception` buat kondisi invalid di logika | Kerangka class `DapurException` dan konstruktornya | Disesuaikan pesan sama konstruktornya ke alur logika game, kode sisa dihapus |
+| 7 | Bersihin kode atau komen nganggur di folder `Logika` tapi jgn sampe ngerusak file lain | Saran bersih-bersih kode/komen yang gak kepake di `src/Logika` | Dihapus bagian yang emang gak dipake aja trs dicek lagi biar class lain gak error |
+| 8 | Bikin `BankPesanan` sama `AmbilBerdasarkanLevel` buat nyaring soal level 1–3 | Struktur `BankPesanan`, list awal soal, sama filter per level | Diatur variasi level sama jenis makanan tiap soal, dijaga list hasil filternya, sama dirapiin bahasanya |
+| 9 | Rancang alur main di `DapurManager` dari pilih level sampe ngecek jawaban | Kerangka state dan method di `DapurManager.cs` buat level aktif, pesanan aktif, dan evaluasi | Disambungin ke `BankPesanan` sama `Pesanan`, trs di-commit pelan-pelan di branch `sayy` |
+| 10 | Gimana nyambungin simpen/load progres ke `DapurManager` biar gak bentrok alurnya? | Pola manggil method simpen/load di `DapurManager.cs` | Disesuaikan kapan simpen sama load dipanggil pas pindah state biar datanya gak acak |
+| 11 | Bikin interface `IPenyimpanan` biar simpen progres bisa diganti-ganti tanpa ubah logika inti | Kontrak method dan tipe data di `IPenyimpanan.cs` | Disesuaikan nama method sama parameter/return-nya biar pas sama `DapurManager` |
+| 12 | Bikin `PenyimpananMemori` buat nyimpen data sementara pas app jalan | Implementasi `IPenyimpanan` pake memori di `PenyimpananMemori.cs` | Diatur cara simpen datanya di memori biar aman dipanggil berkali-kali dan gampang dites |
+| 13 | Bikin `PenyimpananJson` buat simpen dan baca progres ke file JSON | Alur baca/tulis JSON di `PenyimpananJson.cs` | Ditambah cek kalo folder/file-nya belum ada sama dirapiin biar gak gampang error pas diload |
+| 14 | Ini error `dotnet build` bedain error di `Logika` sama `Aplikasi` gimana? | Cara baca kode error `CS...` dan jalanin `dotnet build` per proyek | Dicek langsung di terminal VS Code dan difokusin benerin bagian `Logika` dulu sebelum push |
+| 15 | Variasiin kalimat petunjuk di `BankPesanan.cs` biar gak kaku dan gak sama semua | Contoh variasi petunjuk per level di `Pesanan` | Diacak dan diganti dikit-dikit kata-katanya biar lebih natural sesuai soal dan gaya tim |
+| 16 | Langkah bikin PR di GitHub dari `sayy` ke `main` abis di-push gimana? | Urutan buka PR, isi judul/keterangan, trs merge | Ditulis judul sama isi PR sesuai perubahan `BankPesanan.cs`, branch `sayy` dibiarin aktif |
+| 17 | Kok `git pull` / `git merge` error gara-gara `src/Aplikasi/Aplikasi.csproj` berubah sendiri? | Perintah balikin file lokal (`git checkout -- <file>`) trs sinkronin sama `main` | Dibalikin perubahan nyasar di `Aplikasi.csproj` dan disamain posisi commit `main` sama `sayy` |
 
 ## Anggota 3 (akun GitHub: znbzahra)
 
